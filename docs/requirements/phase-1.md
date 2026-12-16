@@ -108,5 +108,5 @@ Online payment/deposit (bKash, Nagad); customer accounts and history; loyalty; r
 - Owner login uses a session cookie (ADR 0004).
 - SMS: dummy (logging) sender only; no real gateway for now.
 - No barber view in phase 1.
-- ADR 0002 (PostgreSQL) still pending the user's verdict.
+- ADR 0002 accepted: PostgreSQL with a btree_gist exclusion constraint for BR1, Spring Data JPA, Flyway and Testcontainers (the user asked to integrate the database; backlog 0.1).
 - [ ] Full service list with prices and durations; each barber's hours and off day

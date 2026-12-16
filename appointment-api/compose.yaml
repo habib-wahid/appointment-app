@@ -1,0 +1,17 @@
+# Local development database only (ADR 0002). `./gradlew bootRun` starts it through Spring
+# Boot's Docker Compose support; or run `docker compose up -d` yourself.
+# The credentials are dev-only placeholders. Never put real credentials here.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: salon
+      POSTGRES_USER: salon
+      POSTGRES_PASSWORD: salon
+    ports:
+      - "5432:5432"
+    volumes:
+      - salon-pgdata:/var/lib/postgresql/data
+
+volumes:
+  salon-pgdata:
