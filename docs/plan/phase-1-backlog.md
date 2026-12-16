@@ -9,7 +9,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 | 0.1 | Decide the database and persistence (ADR 0002), add JPA, Flyway, Testcontainers | — | todo |
 | 0.2 | `salon` module: Salon aggregate, settings with BR defaults, seed one salon | A3, BR3–BR7, BR10, BR11 | todo |
 | 0.3 | `identity` module: owner login with a session cookie (ADR 0004), secure `/api/admin/**`; owner account from config until 0.1 | A8 | todo |
-| 0.4 | Error model: `ProblemDetail` with rule ID | — | todo |
+| 0.4 | Error model: `ProblemDetail` with rule ID | — | done |
 
 ## Stage 2: core
 
