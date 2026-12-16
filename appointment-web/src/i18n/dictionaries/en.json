@@ -12,5 +12,43 @@
     "en": "EN",
     "bn": "বাংলা",
     "enName": "English"
+  },
+  "adminLogin": {
+    "metaTitle": "Owner login",
+    "title": "Owner login",
+    "subtitle": "Run today's bookings, walk-ins and settings.",
+    "phoneLabel": "Mobile number",
+    "phonePrefix": "+880",
+    "passwordLabel": "Password",
+    "showPassword": "Show password",
+    "rememberMe": "Keep me logged in on this device",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "forgot": "Forgot your password? Contact [SUPPORT CONTACT] to reset it.",
+    "errors": {
+      "summaryTitle": "Could not log in",
+      "phoneRequired": "Enter your mobile number.",
+      "passwordRequired": "Enter your password.",
+      "badCredentials": "The mobile number or password is wrong.",
+      "rateLimitedSeconds": "Too many attempts. Try again in {count} seconds.",
+      "rateLimitedMinutes": "Too many attempts. Try again in {count} minutes.",
+      "rateLimited": "Too many attempts. Try again in a little while.",
+      "invalid": "Check the mobile number and try again.",
+      "offline": "You seem to be offline. Check your connection and try again.",
+      "unexpected": "Something went wrong. Please try again."
+    }
+  },
+  "admin": {
+    "navLabel": "Owner menu",
+    "navToday": "Today",
+    "navReports": "Reports",
+    "navSettings": "Settings",
+    "loading": "Loading…",
+    "homeTitle": "Today",
+    "signedInAs": "Logged in as {phone}",
+    "comingSoon": "The live calendar is coming soon.",
+    "logout": "Log out",
+    "loggingOut": "Logging out…",
+    "logoutFailed": "Could not log out. Check your connection and try again."
   }
 }

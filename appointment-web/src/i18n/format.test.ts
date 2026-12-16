@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatDate, formatPrice, formatTime } from "./format";
+import { formatDate, formatNumber, formatPrice, formatTime } from "./format";
 
 // 08:30 UTC is 14:30 in Asia/Dhaka (UTC+6, no daylight saving).
 const afternoon = "2026-12-17T08:30:00Z";
@@ -45,5 +45,12 @@ describe("formatDate", () => {
     expect(date).toContain("১৭");
     expect(date).toContain("২০২৬");
     expect(date).not.toMatch(/[0-9]/);
+  });
+});
+
+describe("formatNumber", () => {
+  test("uses Bangla digits for bn and Latin digits for en", () => {
+    expect(formatNumber(5, "bn")).toBe("৫");
+    expect(formatNumber(5, "en")).toBe("5");
   });
 });

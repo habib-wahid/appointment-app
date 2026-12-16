@@ -97,3 +97,13 @@ describe("network failure on the server", () => {
     expect((error as NetworkError).onServer).toBe(true);
   });
 });
+
+describe("admin session guard call on the server (A8)", () => {
+  it("getSession forwards the browser's cookies to GET /api/admin/session", async () => {
+    vi.stubEnv("API_BASE_URL", "http://api");
+    fetchMock.mockResolvedValue(jsonResponse({ phone: "01711111111" }));
+    await expect(adminApi.getSession({ cookie: "JSESSIONID=s1" })).resolves.toEqual({ phone: "01711111111" });
+    expect(lastCall().url).toBe("http://api/api/admin/session");
+    expect(lastCall().headers.Cookie).toBe("JSESSIONID=s1");
+  });
+});

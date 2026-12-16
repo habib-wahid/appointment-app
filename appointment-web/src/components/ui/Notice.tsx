@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cx } from "./cx";
 import { AlertIcon, BellIcon, CheckIcon, ClockIcon, InfoIcon, MailIcon, PhoneIcon } from "./icons";
 
@@ -6,6 +6,8 @@ export type NoticeTone = "soft" | "success" | "warning" | "danger";
 export type NoticeIcon = "info" | "check" | "clock" | "alert" | "bell" | "mail" | "phone";
 
 export type NoticeProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+  /** For focusing the notice, e.g. an error summary after a failed submit. */
+  ref?: Ref<HTMLDivElement>;
   tone?: NoticeTone;
   /** Leading icon; defaults by tone (soft → info, success → check, warning → clock, danger → alert). */
   icon?: NoticeIcon;

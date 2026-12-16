@@ -56,3 +56,8 @@ export function formatDate(
     timeZone: SALON_TIME_ZONE,
   }).format(toDate(instant));
 }
+
+/** Formats a whole number with the locale's digits: bn → "৫", en → "5". */
+export function formatNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale[locale], { numberingSystem: numberingSystem[locale] }).format(value);
+}

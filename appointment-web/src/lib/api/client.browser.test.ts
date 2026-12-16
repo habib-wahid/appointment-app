@@ -2,12 +2,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, CSRF_HEADER, NetworkError, adminApi, buildUrl, publicApi, readCookie } from "./client";
 import {
+  adminSession,
+  badCredentialsProblem,
   bookingCreated,
   haircutAndBeard,
   jsonResponse,
   managedBooking,
   phoneLimitProblem,
   problemResponse,
+  rateLimitedProblem,
   services,
   slotTakenProblem,
   today,
@@ -203,5 +206,62 @@ describe("readCookie", () => {
     expect(readCookie("a=1; XSRF-TOKEN=x%3Dy; b=2", "XSRF-TOKEN")).toBe("x=y");
     expect(readCookie("MY-XSRF-TOKEN=no", "XSRF-TOKEN")).toBeUndefined();
     expect(readCookie(undefined, "XSRF-TOKEN")).toBeUndefined();
+  });
+});
+
+describe("owner session (A8, ADR 0004)", () => {
+  it("login posts the credentials and returns the owner's phone", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(adminSession));
+    const body = { phone: "+8801711111111", password: "secret", rememberMe: true };
+    await expect(adminApi.login(body)).resolves.toEqual(adminSession);
+    expect(lastCall().url).toBe("/api/admin/session");
+    expect(lastCall().init.method).toBe("POST");
+    expect(JSON.parse(String(lastCall().init.body))).toEqual(body);
+  });
+
+  it("login surfaces 401 BAD_CREDENTIALS and 429 TOO_MANY_ATTEMPTS with retryAfterSeconds", async () => {
+    fetchMock.mockResolvedValueOnce(problemResponse(badCredentialsProblem));
+    await expect(adminApi.login({ phone: "1", password: "x", rememberMe: false })).rejects.toMatchObject({
+      status: 401,
+      code: "BAD_CREDENTIALS",
+    });
+    fetchMock.mockResolvedValueOnce(problemResponse(rateLimitedProblem));
+    const error = await adminApi.login({ phone: "1", password: "x", rememberMe: false }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).extras.retryAfterSeconds).toBe(300);
+  });
+
+  it("getSession reads GET /api/admin/session", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(adminSession));
+    await expect(adminApi.getSession()).resolves.toEqual(adminSession);
+    expect(lastCall().url).toBe("/api/admin/session");
+    expect(lastCall().init.method).toBe("GET");
+  });
+});
+
+describe("CSRF retry after a remember-me return (ADR 0004)", () => {
+  const csrfProblem = { title: "Forbidden", status: 403, code: "CSRF_TOKEN_INVALID" };
+
+  it("retries an admin write once when the 403 response has set the XSRF-TOKEN cookie", async () => {
+    fetchMock.mockImplementationOnce(async () => {
+      document.cookie = "XSRF-TOKEN=fresh; path=/"; // what the 403's Set-Cookie does
+      return problemResponse(csrfProblem);
+    });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await expect(adminApi.logout()).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(lastCall().headers[CSRF_HEADER]).toBe("fresh");
+  });
+
+  it("does not retry when there is still no token, or more than once", async () => {
+    fetchMock.mockImplementation(async () => problemResponse(csrfProblem));
+    await expect(adminApi.logout()).rejects.toMatchObject({ status: 403 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockClear();
+    document.cookie = "XSRF-TOKEN=stale; path=/";
+    await expect(adminApi.logout()).rejects.toMatchObject({ status: 403 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
