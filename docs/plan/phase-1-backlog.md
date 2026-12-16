@@ -31,7 +31,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 
 | # | Item | Covers | Status |
 |---|---|---|---|
-| 3.1 | `notification`: SMS port + dummy sender that only logs (the phase 1 default) + Bangla/English templates | N1 | todo |
+| 3.1 | `notification`: SMS port + dummy sender that only logs (the phase 1 default) + Bangla/English templates; event wiring with 2.6 | N1 | done |
 | 3.2 | `notification`: reminder scheduling 1–2 h before | N2 | todo |
 | 3.3 | `notification`: real BD gateway adapter | N1, N2 | deferred |
 | 3.4 | `reporting`: dashboard endpoint | R1 | todo |

@@ -1,3 +1,12 @@
 spring:
   application:
     name: appointment-api
+
+notification:
+  # Name at the start of every SMS. Placeholder until the salon profile exists (backlog 0.2).
+  salon-name: "[SALON NAME]"
+  # Zone used to show appointment times in SMS.
+  zone: Asia/Dhaka
+  sms:
+    # "logging" = dummy sender that only logs (phase 1 default; real gateway is backlog 3.3, deferred).
+    sender: logging
