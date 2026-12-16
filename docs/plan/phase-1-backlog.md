@@ -18,7 +18,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 | 2.1 | `catalog`: service CRUD (admin) + public list | A1, C1 | todo |
 | 2.2 | `staff`: barbers, weekly hours, off day, leave | A2 | todo |
 | 2.3 | `staff`: time blocks | A7 | todo |
-| 2.4 | `scheduling`: slot engine (pure domain, unit-tested first) | C3, BR2, BR3, BR4, BR5, BR6 | todo |
+| 2.4 | `scheduling`: slot engine (pure domain, unit-tested first) | C3, BR2, BR3, BR4, BR5, BR6 | done |
 | 2.5 | `scheduling`: "any available" | C2, BR8 | todo |
 | 2.6 | `booking`: create appointment + DB exclusion constraint + booking code | C4, C5, BR1, BR10 | todo |
 | 2.7 | `booking`: status lifecycle + no-show grace | A5, BR11 | todo |
