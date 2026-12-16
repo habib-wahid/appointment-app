@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = ApiExceptionHandlerTests.ProbeController.class)
+@AutoConfigureMockMvc(addFilters = false) // security is tested in identity; here only the error shape
 @Import({ ApiExceptionHandler.class, ApiExceptionHandlerTests.ProbeController.class })
 class ApiExceptionHandlerTests {
 
