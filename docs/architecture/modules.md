@@ -23,11 +23,11 @@ booking ──▶ scheduling ──▶ staff, catalog, salon
 booking ──▶ catalog, salon
 notification ◀── events ── booking
 reporting    ◀── events ── booking   (or read-only queries on booking's public API)
-identity: no business dependencies
+identity: no business dependencies (uses shared only)
 shared: depends on no module; every module may use it
 ```
 
-- `shared` is an **open** module (`@ApplicationModule(type = OPEN)`), so any module may use any of its types without listing it in `allowedDependencies`. Keep it small: only cross-cutting, rule-free code goes here.
+- `shared` is an **open** module (`@ApplicationModule(type = OPEN)`): any module may use any of its types, including sub-packages such as `shared.web`. A module that declares `allowedDependencies` must still list `"shared"` there (e.g. `allowedDependencies = { "shared" }` for `identity`); an explicit list without it fails `ModularityTests`. Keep it small: only cross-cutting, rule-free code goes here.
 
 - `scheduling` holds no state of its own. It reads schedules, services and settings, and also reads existing appointments through a port that `booking` provides, so the cycle is broken with an interface that `scheduling` owns and `booking` implements.
 - `booking` re-runs the slot check inside the same transaction as the insert. The DB exclusion constraint is the final guard (BR1).

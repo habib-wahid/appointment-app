@@ -10,3 +10,22 @@ notification:
   sms:
     # "logging" = dummy sender that only logs (phase 1 default; real gateway is backlog 3.3, deferred).
     sender: logging
+
+server:
+  servlet:
+    session:
+      # ADR 0004: HttpOnly, Secure, SameSite=Lax session cookie. Without "Keep me logged in"
+      # the cookie has no max-age, so it ends when the browser closes.
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
+
+salon:
+  # The single owner account until the database exists (backlog 0.1). Never commit real values.
+  # See appointment-api/CLAUDE.md, "Local owner login".
+  owner:
+    phone: ${SALON_OWNER_PHONE:}
+    password-hash: ${SALON_OWNER_PASSWORD_HASH:}
+  security:
+    remember-me-key: ${SALON_SECURITY_REMEMBER_ME_KEY:}

@@ -26,7 +26,9 @@ Conventions:
 
 | Method + path | Used by | Returns / notes | Status |
 |---|---|---|---|
-| `POST /api/admin/session` / `DELETE` | Login | sets / clears session cookie | agreed |
+| `POST /api/admin/session` | Login | body: phone, password, rememberMe? → 200 `{phone}` and sets the session cookie (+ `remember-me` cookie when `rememberMe` is true). Errors: 401 `BAD_CREDENTIALS` (same for unknown phone and wrong password), 429 `TOO_MANY_ATTEMPTS` with `retryAfterSeconds` + `Retry-After` header, 400 `VALIDATION_FAILED`. No CSRF token needed | live |
+| `GET /api/admin/session` | Admin guard | 200 `{phone}` of the logged-in owner; 401 `UNAUTHENTICATED` when not logged in | live |
+| `DELETE /api/admin/session` | Logout | 204; ends the session and clears the session and `remember-me` cookies. Needs the CSRF header | live |
 | `GET /api/admin/today?date` | Today | counts + timeline entries (appointments, blocks, free gaps) per barber | agreed |
 | `POST /api/admin/appointments/{id}/status` | Today | body: ARRIVED / COMPLETED / NO_SHOW / CANCELLED. 422 for illegal transitions or `BR11` | agreed |
 | `GET /api/admin/availability/now?serviceId` | WalkIn | per barber: free now / next free | agreed |
@@ -36,6 +38,32 @@ Conventions:
 | `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | agreed |
 | `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values | agreed |
 | `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | agreed |
+
+### Owner session and CSRF (ADR 0004)
+
+- **Cookies.** Session: `JSESSIONID`, HttpOnly, Secure, SameSite=Lax, no max-age (ends when the browser closes). "Keep me logged in": `remember-me`, HttpOnly, Secure, SameSite=Lax, 30 days. CSRF: `XSRF-TOKEN`, **readable by JS** (not HttpOnly), Secure, SameSite=Lax.
+- **CSRF, cookie-to-header.** Every `POST`/`PUT`/`PATCH`/`DELETE` under `/api/admin/**` must send the current `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header; otherwise 403 `CSRF_TOKEN_INVALID` (a `ProblemDetail`; 403 is used for nothing else in normal use). Two exemptions: `/api/public/**` (no session there) and `POST /api/admin/session` (the login), so the very first login works before the browser has a token.
+- **Getting the token.** Every API response sets `XSRF-TOKEN` if the browser does not have it, including 401s, and the login response sets a fresh one (it is rotated on login). So after a browser-side login the token is always there for the next write. Read the cookie right before each write, because it changes on login and logout.
+- **Remember-me renewal.** When the session has expired but the `remember-me` cookie is valid, the next admin call logs the owner back in and its response sets a new `JSESSIONID`. If that call is made by the browser (through the same-origin proxy), the browser keeps the new session. If it is made server-side (Next.js server render), the new cookie does not reach the browser, so each server-side call re-authenticates from `remember-me` until a browser-side call renews the session. That works, at the cost of a short-lived server session per call.
+- **Unauthenticated.** Any `/api/admin/**` call without a valid session (or remember-me cookie) → 401 `UNAUTHENTICATED`. Paths outside `/api/public/**` and `/api/admin/**` are denied.
+
+```http
+POST /api/admin/session
+Content-Type: application/json
+
+{"phone": "01711111111", "password": "…", "rememberMe": true}
+
+200 OK
+Set-Cookie: JSESSIONID=…; Path=/; Secure; HttpOnly; SameSite=Lax
+Set-Cookie: remember-me=…; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax
+Set-Cookie: XSRF-TOKEN=…; Path=/; Secure; SameSite=Lax
+{"phone": "01711111111"}
+```
+
+```json
+{"title": "Unauthorized", "status": 401,
+ "detail": "The mobile number or password is wrong.", "code": "BAD_CREDENTIALS"}
+```
 
 ## Barber
 

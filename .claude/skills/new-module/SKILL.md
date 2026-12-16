@@ -31,6 +31,7 @@ package com.salon.appointment_api.<module>;
 
 Rules:
 - Declare `allowedDependencies` to match the dependency graph in `docs/architecture/modules.md`, so `ModularityTests` enforces it.
+- Include `"shared"` in `allowedDependencies` when the module throws API errors (it is an open module, but an explicit list must still name it).
 - Aggregate roots carry `salonId`.
 - Add a test package `src/test/java/com/salon/appointment_api/<module>/`.
 - Run `./gradlew test --tests '*ModularityTests*'` and make sure it passes.
