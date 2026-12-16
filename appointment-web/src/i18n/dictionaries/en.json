@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "[SALON NAME]",
+    "description": "Book your visit online"
+  },
+  "home": {
+    "salonName": "[SALON NAME]",
+    "comingSoon": "Online booking is coming soon."
+  },
+  "localeToggle": {
+    "label": "Language",
+    "en": "EN",
+    "bn": "বাংলা",
+    "enName": "English"
+  }
+}
