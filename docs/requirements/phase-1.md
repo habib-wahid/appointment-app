@@ -1,0 +1,103 @@
+# Phase 1 requirements (digest)
+
+Digest of `appointment-api/docs/requirement/Men's_Salon_Business_Requirement.pdf` (Dec 13, 2026). If this file and the PDF disagree, the PDF wins; fix this file.
+
+**Goal:** a mobile-friendly web booking system. Customers book a barber online without calling, and the salon gets one live view of its day. It serves one salon with a small team of barbers and must extend to more salons without a redesign.
+
+## Users
+
+| User | Needs | Uses |
+|---|---|---|
+| Customer | Book a preferred barber at a known time without calling | Public booking page on a phone, opened from Facebook/WhatsApp. No account. |
+| Owner / admin | See the whole day, prevent clashes, record walk-ins, cut no-shows | Admin dashboard on a phone or counter tablet, with login |
+| Barber | Know who is next | Read-only day schedule. The owner updates statuses. |
+
+## Features
+
+### Customer booking
+| ID | Feature | Description |
+|---|---|---|
+| C1 | Service list | Each service (haircut, beard trim, shave, facial…) with price and duration |
+| C2 | Barber choice | Pick a barber or "any available" |
+| C3 | Date and slot picker | Only slots free for the chosen barber and service duration |
+| C4 | Quick booking | Name + phone only; no account; optional phone OTP |
+| C5 | Booking confirmation | On-screen booking code + SMS confirmation |
+| C6 | Cancel or reschedule | Via link in the SMS, up to the cancellation cutoff |
+
+### Salon administration
+| ID | Feature | Description |
+|---|---|---|
+| A1 | Service management | Add, edit or disable services; set price and duration |
+| A2 | Barber management | Working hours, weekly off day, leave days per barber |
+| A3 | Salon settings | Opening hours, holidays, slot interval (15 or 30 min), buffer |
+| A4 | Today's view | Timeline of today's appointments per barber; the main daily screen |
+| A5 | Status updates | Booked, Arrived, Completed, No-show, Cancelled |
+| A6 | Walk-in entry | Owner adds a walk-in into an open slot (target: 2 taps from Today's view) |
+| A7 | Block time | Block a barber's time (lunch, errand, leaving early) |
+| A8 | Admin login | Password-protected access for the owner |
+
+### Notifications
+| ID | Feature | Description |
+|---|---|---|
+| N1 | Confirmation SMS | On booking made, rescheduled or cancelled |
+| N2 | Reminder SMS | 1–2 hours before the appointment |
+
+### Reports
+| ID | Feature | Description |
+|---|---|---|
+| R1 | Basic dashboard | Daily and monthly appointment counts, revenue from Completed, no-show count, bookings per barber |
+
+## Business rules
+
+| ID | Rule | Default (owner can change) |
+|---|---|---|
+| BR1 | A barber's appointments may not overlap. **Enforced by the database**, not only the app | Always on |
+| BR2 | A slot is free only if the barber is working, the salon is open, the time is not blocked, and the full service duration + buffer fits | Always on |
+| BR3 | Slot interval for start times | 30 min (15 or 30) |
+| BR4 | Buffer between customers | 5 min |
+| BR5 | Booking window: how far ahead customers can book | 7 days |
+| BR6 | Minimum notice for an online booking | 30 min before start |
+| BR7 | Customer cancel/reschedule cutoff | 1 h before start |
+| BR8 | "Any available" assigns the first free barber for the slot | Always on |
+| BR9 | Walk-ins follow the same slot rules as online bookings | Always on |
+| BR10 | Max upcoming bookings per phone number | 2 |
+| BR11 | A booking not marked Arrived within a grace period after start can be marked No-show | 15 min |
+
+**Status lifecycle:** Booked → Arrived → Completed. From Booked, an appointment can also go to Cancelled or NoShow. Completed, Cancelled and NoShow are final.
+**Revenue:** only Completed appointments count.
+**Reschedule** = cancel + new booking through the same slot check.
+
+## Success metrics (baseline set in the first 2 weeks live)
+
+The system must record enough data to compute these metrics:
+- Online share = online bookings / all appointments (needs `source`: ONLINE | WALK_IN | PHONE)
+- No-show rate = NoShow / all booked
+- Booked hours per barber per day = sum of service durations of Completed appointments
+- Double bookings = 0
+- Owner adoption = days with at least one status update (needs status-change timestamps)
+
+## Constraints
+
+- The customer page must work on low-end Android phones over slow mobile data.
+- Bangla labels, with English as an option.
+- SMS goes through a local Bangladeshi gateway. Keep cost low.
+- Hosting + SMS must be affordable monthly for a small salon.
+
+## Out of scope (phase 2 candidates)
+
+Online payment/deposit (bKash, Nagad); customer accounts and history; loyalty; reviews; barber self-service login; multi-branch UI; inventory/payroll; native app; WhatsApp notifications.
+
+## Delivery stages
+
+1. Confirm scope with the owner (services, prices, durations, barber schedules, rule defaults)
+2. Build the core: slot engine, booking page, Today's view, walk-in entry, status updates
+3. Notifications and reports
+4. Pilot about 1 week alongside the current method, then go live
+
+## Open questions (record answers here with a date)
+
+- [ ] Phone OTP in phase 1, or only once spam appears?
+- [ ] Should barbers see their own schedule on their phones in phase 1?
+- [ ] Pricing model for the first salon: monthly, one-time, or free pilot?
+- [ ] Which SMS gateway, and its cost per SMS?
+- [ ] Full service list with prices and durations; each barber's hours and off day

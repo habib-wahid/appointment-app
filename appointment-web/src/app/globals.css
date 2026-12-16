@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens taken from the Phase 1 UI canvas (see docs/design/README.md).
+ * Use these through Tailwind classes (bg-canvas, text-ink, rounded-card…),
+ * never as raw hex values in components.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #f4f2ed;
+  --color-surface: #ffffff;
+  --color-soft: #ede8dc;
+  --color-neutral-chip: #ece8df;
+  --color-avatar: #e8e3d8;
+
+  /* Text */
+  --color-ink: #16181b;
+  --color-body: #3d3a33;
+  --color-muted: #5e6168;
+  --color-disabled: #6e7178;
+  --color-on-ink-muted: #c9c5bc;
+
+  /* Lines */
+  --color-line: #e2ded5;
+  --color-line-strong: #d6d1c6;
+  --color-divider: #eeeae2;
+  --color-dashed: #a9a498;
+
+  /* Accent */
+  --color-gold: #d9a441;
+  --color-gold-soft: #f3e3bf;
+  --color-gold-ink: #6b4a0e;
+
+  /* Status and feedback */
+  --color-info-soft: #dce6f5;
+  --color-info-ink: #1e4a8c;
+  --color-success-soft: #ddeedd;
+  --color-success-ink: #22603a;
+  --color-danger: #a12626;
+  --color-danger-soft: #f6dede;
+  --color-danger-ink: #6e1b1b;
+
+  /* Radii */
+  --radius-control: 12px;
+  --radius-field: 14px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
+
+  /* Fonts (variables set by next/font in the root layout) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-bangla: var(--font-hind-siliguri), var(--font-inter), sans-serif;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:lang(bn) {
+  font-family: var(--font-bangla);
+}
