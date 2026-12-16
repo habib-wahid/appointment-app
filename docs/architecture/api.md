@@ -1,0 +1,42 @@
+# API contract
+
+The single agreement between `appointment-api` and `appointment-web`. **Status: draft.** Endpoints are proposed from the design screens. An endpoint is `agreed` once both sides build against it, and `live` once the backend ships it. Use the `api-contract` skill to change this file.
+
+Conventions:
+- JSON, camelCase. Times are ISO-8601 instants (UTC); the client shows them in `Asia/Dhaka`. Money is a decimal string in BDT (`"400.00"`). Durations are whole minutes.
+- Errors use RFC 9457 `ProblemDetail`, with `rule` (e.g. `"BR10"`) for business-rule violations and `code` for others.
+- `/api/public/**` needs no auth. `/api/admin/**` needs the owner session cookie.
+- Frontend types mirror this file in `appointment-web/src/lib/api/types.ts`.
+
+## Public (customer)
+
+| Method + path | Used by | Returns / notes | Status |
+|---|---|---|---|
+| `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs | draft |
+| `GET /api/public/services` | Main | active services: id, name `{bn,en}`, price, durationMin | draft |
+| `GET /api/public/barbers` | Barber | active barbers: id, name | draft |
+| `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8) | draft |
+| `GET /api/public/availability/days?serviceId&barberId?` | Barber | dates in the window with open/closed/off flags | draft |
+| `POST /api/public/bookings` | Details | body: serviceId, barberId?, start, name, phone, locale → 201 code, manageToken, assigned barber. Errors: 409 `BR1` with `alternatives[]`, 409 `BR10` with upcoming bookings, 422 `BR6` | draft |
+| `GET /api/public/bookings/{manageToken}` | Manage, TooLate | booking + `canChange` + `changeCutoff` | draft |
+| `POST /api/public/bookings/{manageToken}/cancel` | Manage | 422 `BR7` past cutoff | draft |
+| `POST /api/public/bookings/{manageToken}/reschedule` | Manage → Barber | body: start, barberId? → new booking. Old one is cancelled only if the new one succeeds | draft |
+
+## Admin (owner)
+
+| Method + path | Used by | Returns / notes | Status |
+|---|---|---|---|
+| `POST /api/admin/session` / `DELETE` | Login | sets / clears session cookie | draft |
+| `GET /api/admin/today?date` | Today | counts + timeline entries (appointments, blocks, free gaps) per barber | draft |
+| `POST /api/admin/appointments/{id}/status` | Today | body: ARRIVED / COMPLETED / NO_SHOW / CANCELLED. 422 for illegal transitions or `BR11` | draft |
+| `GET /api/admin/availability/now?serviceId` | WalkIn | per barber: free now / next free | draft |
+| `POST /api/admin/appointments` | WalkIn | body: serviceId, barberId, start, source WALK_IN or PHONE, name?, phone? | draft |
+| `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | names bn/en, price, durationMin, active | draft |
+| `GET/PUT /api/admin/barbers/{id}` | BarberEdit | weekly hours, off day, leave; 409 when leave hits bookings (lists them) | draft |
+| `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | draft |
+| `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values | draft |
+| `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | draft |
+
+## Barber
+
+Not decided (open question: does the barber get their own view in phase 1?).
