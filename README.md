@@ -38,6 +38,7 @@ appointment-repo/
 ### Prerequisites
 
 - **JDK:** any recent JDK to run Gradle. Gradle downloads Java 25 itself through its toolchain support.
+- **Docker** (Docker Desktop or similar) for the API: the local database and the tests run PostgreSQL in containers.
 - **Node.js 24** and npm (the versions the frontend is developed on).
 
 ### Backend (`appointment-api`)
@@ -48,7 +49,7 @@ cd appointment-api
 ./gradlew build       # compiles and runs all tests, including the module boundary check
 ```
 
-No database is needed yet. PostgreSQL is proposed in [ADR 0002](docs/adr/0002-postgres-exclusion-constraint.md) and arrives with backlog item 0.1.
+The API uses PostgreSQL ([ADR 0002](docs/adr/0002-postgres-exclusion-constraint.md)). With Docker running, `./gradlew bootRun` starts a local Postgres from `appointment-api/compose.yaml`, and the tests start their own through Testcontainers. See [appointment-api/CLAUDE.md](appointment-api/CLAUDE.md) for the details.
 
 If you run the app from VS Code or IntelliJ, run `./gradlew classes` first after changing code. The IDE launches from Gradle's build output and won't pick up changes otherwise.
 
@@ -104,6 +105,5 @@ These are waiting on the salon owner. Answers get recorded in the [requirements]
 
 - Phone OTP in phase 1, or only if spam appears?
 - What is the pricing model for the first salon?
-- Database choice: PostgreSQL is proposed in [ADR 0002](docs/adr/0002-postgres-exclusion-constraint.md) and needs a verdict.
 
-Already decided: the owner logs in with a session cookie ([ADR 0004](docs/adr/0004-owner-login-session-cookie.md)), SMS uses a dummy sender that only logs until a gateway is chosen, and barbers have no access in phase 1.
+Already decided: PostgreSQL with Flyway and Testcontainers ([ADR 0002](docs/adr/0002-postgres-exclusion-constraint.md)), the owner logs in with a session cookie ([ADR 0004](docs/adr/0004-owner-login-session-cookie.md)), SMS uses a dummy sender that only logs until a gateway is chosen, and barbers have no access in phase 1.

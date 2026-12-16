@@ -1,5 +1,6 @@
 package com.salon.appointment_api.identity.web;
 
+import com.salon.appointment_api.TestcontainersConfiguration;
 import com.salon.appointment_api.identity.internal.LoginAttemptLimiter;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		"salon.owner.password-hash=" + SessionControllerTests.TEST_ONLY_HASH,
 		"salon.security.remember-me-key=test-only-remember-me-key" })
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
 class SessionControllerTests {
 
 	static final String OWNER_PHONE = "01711111111";

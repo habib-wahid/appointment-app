@@ -1,0 +1,16 @@
+-- V1: database baseline (backlog 0.1, ADR 0002). Owner: app-wide setup, no module.
+-- Later migrations name their owning module and backlog item here.
+--
+-- btree_gist lets a GiST index combine plain equality (barber_id WITH =) with range
+-- overlap (occupied tstzrange WITH &&). BR1 needs exactly that.
+--
+-- The appointment table and its no_overlap_per_barber exclusion constraint are NOT created
+-- here. They come with backlog 2.6 (booking module), in a later migration:
+--
+--   ALTER TABLE appointment ADD CONSTRAINT no_overlap_per_barber
+--     EXCLUDE USING gist (barber_id WITH =, occupied WITH &&)
+--     WHERE (status IN ('BOOKED', 'ARRIVED', 'COMPLETED'));
+--
+-- Creating an extension needs CREATE privilege on the database (PostgreSQL 13+ treats
+-- btree_gist as a trusted extension, so the database owner is enough).
+CREATE EXTENSION IF NOT EXISTS btree_gist;

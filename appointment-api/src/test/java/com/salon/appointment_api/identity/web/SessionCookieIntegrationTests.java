@@ -7,10 +7,12 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Optional;
 
+import com.salon.appointment_api.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 		"salon.owner.phone=" + SessionControllerTests.OWNER_PHONE,
 		"salon.owner.password-hash=" + SessionControllerTests.TEST_ONLY_HASH,
 		"salon.security.remember-me-key=test-only-remember-me-key" })
+@Import(TestcontainersConfiguration.class)
 class SessionCookieIntegrationTests {
 
 	@LocalServerPort

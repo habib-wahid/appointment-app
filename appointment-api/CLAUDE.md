@@ -5,13 +5,27 @@ Spring Boot 4.2 · Java 25 (toolchain) · Gradle wrapper · Spring Modulith 2.2 
 ## Commands (run from this folder)
 
 ```bash
-./gradlew build          # compile + all tests, including ModularityTests
+./gradlew build          # compile + all tests, including ModularityTests (needs Docker)
 ./gradlew test --tests '*SlotEngine*'   # one test class
-./gradlew bootRun        # run on :8080
+./gradlew bootRun        # run on :8080; starts Postgres from compose.yaml (needs Docker)
 ./gradlew classes        # recompile before relaunching from the IDE (the IDE runs build/classes)
 ```
 
-## Local owner login (until the database exists)
+## Database (ADR 0002)
+
+PostgreSQL 17. Docker must be running, both for local runs and for tests.
+
+- **Local run:** `./gradlew bootRun` starts the `postgres` service in `compose.yaml` through Spring Boot's Docker Compose support (`spring-boot-docker-compose`, development only) and connects to it. Postgres stops when the app stops; the data stays in the `salon-pgdata` volume. Without Gradle (e.g. from the IDE): `docker compose up -d` first. Wipe the data with `docker compose down -v`.
+- **Own database:** set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SPRING_DOCKER_COMPOSE_ENABLED=false`. Defaults are dev-only (`jdbc:postgresql://localhost:5432/salon`, `salon` / `salon`). Real credentials only through the environment, never in a file.
+- **Schema:** Flyway migrations in `src/main/resources/db/migration` (`V<n>__<what>.sql`). Never edit a migration that has been merged; add a new one. Hibernate runs with `ddl-auto: validate`, so entities must match the migrations. `open-in-view` is off.
+- **Time:** `timestamptz` columns, mapped to `Instant`; Hibernate binds in UTC (`hibernate.jdbc.time_zone`).
+- **BR1:** `V1__init.sql` installs `btree_gist`. The `appointment` table and its `EXCLUDE USING gist (barber_id WITH =, occupied WITH &&)` constraint come with backlog 2.6 (ADR 0002). For 2.6:
+  - `timestamptz + interval` is not immutable, so a generated column cannot compute the end from a duration. Store `start_at` and `occupied_until` (buffer from settings already added, BR4), add `CHECK (occupied_until > start_at)`, and use `tstzrange(start_at, occupied_until, '[)')` as a generated column or directly in the constraint.
+  - Store status with `@Enumerated(EnumType.STRING)` and add a `CHECK` listing the five values, so the constraint's `WHERE (status IN ('BOOKED', 'ARRIVED', 'COMPLETED'))` cannot silently miss a row.
+  - `saveAndFlush` (or flush) inside the booking transaction so the violation surfaces there. Map only SQLSTATE `23P01` / constraint `no_overlap_per_barber` to a 409 with `rule: BR1`, not every data-integrity error.
+- **Tests:** any test that starts a Spring context with the database adds `@Import(TestcontainersConfiguration.class)` (a `postgres:17` container with `@ServiceConnection`; Flyway migrates it). Plain unit tests and `@WebMvcTest` slices need no database. Never use H2: it has no exclusion constraints.
+
+## Local owner login (from config until the owner account moves to the database)
 
 The single owner account comes from environment variables (ADR 0004). Never commit a real phone number, password or hash.
 
@@ -64,4 +78,4 @@ Inside a module:
 
 ## Not decided yet (do not assume; see docs/adr/README.md)
 
-Database (proposed: PostgreSQL, ADR 0002 pending), persistence approach, migrations tool. Decided: owner login = session cookie (ADR 0004); SMS = dummy logging sender only, no real gateway yet; no barber access in phase 1.
+Decided: PostgreSQL + Spring Data JPA + Flyway + Testcontainers (ADR 0002); owner login = session cookie (ADR 0004); SMS = dummy logging sender only, no real gateway yet; no barber access in phase 1.

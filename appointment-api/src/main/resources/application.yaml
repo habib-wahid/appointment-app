@@ -1,6 +1,23 @@
 spring:
   application:
     name: appointment-api
+  # ADR 0002: PostgreSQL. Real credentials come only from the environment; the defaults are
+  # dev-only and match compose.yaml. Under `./gradlew bootRun` Spring Boot's Docker Compose
+  # support starts compose.yaml and connects to it, overriding these values.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/salon}
+    username: ${DB_USERNAME:salon}
+    password: ${DB_PASSWORD:salon}
+  # Flyway owns the schema (src/main/resources/db/migration); Hibernate only checks it.
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          # Instants are stored in UTC (CLAUDE.md rule 6).
+          time_zone: UTC
 
 notification:
   # Name at the start of every SMS. Placeholder until the salon profile exists (backlog 0.2).
@@ -22,7 +39,7 @@ server:
         same-site: lax
 
 salon:
-  # The single owner account until the database exists (backlog 0.1). Never commit real values.
+  # The single owner account, from config until it moves to the database. Never commit real values.
   # See appointment-api/CLAUDE.md, "Local owner login".
   owner:
     phone: ${SALON_OWNER_PHONE:}

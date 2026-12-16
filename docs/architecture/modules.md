@@ -33,6 +33,13 @@ shared: depends on no module; every module may use it
 - `booking` re-runs the slot check inside the same transaction as the insert. The DB exclusion constraint is the final guard (BR1).
 - `notification` and `reporting` never call into `booking` to change anything. They react to events.
 
+## Persistence (ADR 0002)
+
+- Each module owns its tables. Its entities and repositories live in its `internal/` package, and no other module reads or writes those tables, not even with native SQL (e.g. `reporting` reads appointments through `booking`'s public API). `ModularityTests` cannot see SQL, so reviewers check `@Query` and `JdbcTemplate` code by hand.
+- No joins and no foreign keys across modules' tables. Refer to another module's aggregate by id only (e.g. `barber_id uuid`), and fetch its data through that module's public API.
+- Every aggregate table has a `salon_id` column.
+- One Flyway migration history for the whole app (`db/migration`). Each migration's opening comment names its owning module and backlog item; name tables after the module's concepts (`appointment`, `barber`, `service`).
+
 ## Domain events (published by `booking`)
 
 | Event | Raised when | Consumers |
@@ -42,4 +49,4 @@ shared: depends on no module; every module may use it
 | `AppointmentCancelled` | Customer or owner cancels | notification (N1), reporting |
 | `AppointmentStatusChanged` | Arrived / Completed / NoShow | reporting |
 
-Use `@ApplicationModuleListener` so listeners run after commit and are persisted through the Modulith event publication registry once JPA is added.
+Use `@ApplicationModuleListener` so listeners run after commit. JPA is in place (0.1), but the Modulith event publication registry (`spring-modulith-starter-jpa` plus its `event_publication` table migration) is not added yet: add it with the first event listener, so events survive a crash. With `ddl-auto: validate`, create `event_publication` through a Flyway migration copied from the Modulith version in use (the 2.x schema has more columns than older examples), and leave Modulith's own schema initialization off.
