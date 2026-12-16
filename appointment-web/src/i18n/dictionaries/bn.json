@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "[SALON NAME]",
+    "description": "অনলাইনে আপনার ভিজিট বুক করুন"
+  },
+  "home": {
+    "salonName": "[SALON NAME]",
+    "comingSoon": "অনলাইন বুকিং শীঘ্রই আসছে।"
+  },
+  "localeToggle": {
+    "label": "ভাষা",
+    "en": "EN",
+    "bn": "বাংলা",
+    "enName": "ইংরেজি"
+  }
+}
