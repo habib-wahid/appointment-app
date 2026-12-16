@@ -4,7 +4,7 @@ The single agreement between `appointment-api` and `appointment-web`. **Status: 
 
 Conventions:
 - JSON, camelCase. Times are ISO-8601 instants (UTC); the client shows them in `Asia/Dhaka`. Money is a decimal string in BDT (`"400.00"`). Durations are whole minutes.
-- Errors use RFC 9457 `ProblemDetail`, with `rule` (e.g. `"BR10"`) for business-rule violations and `code` for others.
+- Errors use RFC 9457 `ProblemDetail` (`application/problem+json`), with `rule` (e.g. `"BR10"`) for business-rule violations and `code` for others. Rule violations are 409 or 422 and may carry extra properties the screen shows (`alternatives`, `upcomingBookings`). Validation errors are 400 with `code: "VALIDATION_FAILED"` and `errors: [{field, message}]`. Other codes: `NOT_FOUND`, `BAD_REQUEST`, `METHOD_NOT_ALLOWED`, `INTERNAL_ERROR` (the code is the HTTP status name unless an endpoint documents a specific one).
 - `/api/public/**` needs no auth. `/api/admin/**` needs the owner session cookie.
 - Frontend types mirror this file in `appointment-web/src/lib/api/types.ts`.
 
