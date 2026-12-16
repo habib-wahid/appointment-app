@@ -47,4 +47,4 @@ Inside a module:
 
 ## Not decided yet (do not assume; see docs/adr/README.md)
 
-Database (proposed: PostgreSQL), persistence approach, migrations tool, SMS gateway, frontend stack.
+Database (proposed: PostgreSQL, ADR 0002 pending), persistence approach, migrations tool. Decided: owner login = session cookie (ADR 0004); SMS = dummy logging sender only, no real gateway yet; no barber access in phase 1.

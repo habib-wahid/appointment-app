@@ -9,7 +9,7 @@ Phase 1 serves a single salon. The data model already carries a salon ID, so mor
 ## What phase 1 does
 
 - **Customers** pick a service, a barber (or "any available") and a free time, then book with just a name and phone number. They get an SMS confirmation and a reminder, and can cancel or reschedule from a link in the SMS.
-- **The owner** sees today's appointments per barber, records walk-ins and phone bookings, marks customers as Arrived, Completed or No-show, and manages services, barbers' hours, leave and blocked time.
+- **The owner** is the only one who logs in. They see today's appointments per barber, record walk-ins and phone bookings, mark customers as Arrived, Completed or No-show, and manage services, barbers' hours, leave and blocked time.
 - **Reports** show appointment counts, revenue from completed services, no-shows and bookings per barber.
 
 The most important rule: **a barber can never be double-booked**, and the database enforces this. All the rules (BR1–BR11) are in the [requirements](docs/requirements/phase-1.md).
@@ -103,6 +103,7 @@ For example, ask Claude to "implement backlog 2.4" or "build the Today screen".
 These are waiting on the salon owner. Answers get recorded in the [requirements](docs/requirements/phase-1.md#open-questions-record-answers-here-with-a-date).
 
 - Phone OTP in phase 1, or only if spam appears?
-- Should barbers see their own schedule on their phones in phase 1?
-- Which SMS gateway to use, and what does each message cost?
 - What is the pricing model for the first salon?
+- Database choice: PostgreSQL is proposed in [ADR 0002](docs/adr/0002-postgres-exclusion-constraint.md) and needs a verdict.
+
+Already decided: the owner logs in with a session cookie ([ADR 0004](docs/adr/0004-owner-login-session-cookie.md)), SMS uses a dummy sender that only logs until a gateway is chosen, and barbers have no access in phase 1.

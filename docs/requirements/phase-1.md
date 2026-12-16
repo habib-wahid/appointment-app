@@ -10,7 +10,7 @@ Digest of `appointment-api/docs/requirement/Men's_Salon_Business_Requirement.pdf
 |---|---|---|
 | Customer | Book a preferred barber at a known time without calling | Public booking page on a phone, opened from Facebook/WhatsApp. No account. |
 | Owner / admin | See the whole day, prevent clashes, record walk-ins, cut no-shows | Admin dashboard on a phone or counter tablet, with login |
-| Barber | Know who is next | Read-only day schedule. The owner updates statuses. |
+| Barber | Know who is next | **No access in phase 1** (decided 2026-12-17). The owner sees all bookings and updates statuses. |
 
 ## Features
 
@@ -97,7 +97,15 @@ Online payment/deposit (bKash, Nagad); customer accounts and history; loyalty; r
 ## Open questions (record answers here with a date)
 
 - [ ] Phone OTP in phase 1, or only once spam appears?
-- [ ] Should barbers see their own schedule on their phones in phase 1?
+- [x] Should barbers see their own schedule on their phones in phase 1? **No (2026-12-17).** Barbers see nothing; only the owner sees bookings.
 - [ ] Pricing model for the first salon: monthly, one-time, or free pilot?
-- [ ] Which SMS gateway, and its cost per SMS?
+- [ ] Which SMS gateway, and its cost per SMS? **Deferred (2026-12-17):** use a dummy sender that only logs messages until a gateway is chosen.
+
+## Decisions (2026-12-17)
+
+- API contract in `docs/architecture/api.md` agreed.
+- Owner login uses a session cookie (ADR 0004).
+- SMS: dummy (logging) sender only; no real gateway for now.
+- No barber view in phase 1.
+- ADR 0002 (PostgreSQL) still pending the user's verdict.
 - [ ] Full service list with prices and durations; each barber's hours and off day

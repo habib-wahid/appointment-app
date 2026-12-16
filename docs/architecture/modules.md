@@ -11,7 +11,7 @@ The backend is a modular monolith (see ADR 0001). Each module is a direct subpac
 | `staff` | Barbers, weekly working hours, off day, leave, time blocks | A2, A7 | — |
 | `scheduling` | Slot engine: computes free slots, picks "any available" | C2, C3 | BR2, BR3, BR8 |
 | `booking` | Appointments, booking code, status lifecycle, walk-ins, cancel/reschedule, phone limit | C4, C5, C6, A4, A5, A6 | BR1, BR6, BR7, BR9, BR10, BR11 |
-| `notification` | SMS gateway port, templates (Bangla/English), reminder scheduling | N1, N2, C5 (SMS part) | — |
+| `notification` | SMS port (dummy logging sender for now), templates (Bangla/English), reminder scheduling | N1, N2, C5 (SMS part) | — |
 | `reporting` | Read-only aggregates for the dashboard | R1 | Only Completed counts as revenue |
 | `identity` | Admin user, password login, securing `/api/admin/**` | A8 | — |
 

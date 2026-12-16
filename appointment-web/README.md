@@ -1,6 +1,6 @@
 # appointment-web
 
-The frontend of the salon appointment system: the customer booking pages, the owner admin and the barber's day view.
+The frontend of the salon appointment system: the customer booking pages and the owner admin.
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. For what the project is and how the pieces fit together, see the [root README](../README.md).
 

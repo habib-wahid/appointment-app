@@ -37,7 +37,7 @@ Routes live under `/[lang]` (`bn` default, `en`). The status column tracks the f
 ### Barber
 | Canvas file | Screen | Route | Features | Status |
 |---|---|---|---|---|
-| `BarberDay.dc.html` | My day (view only) | `/barber` | — (open question: phase 1 or not) | blocked |
+| `BarberDay.dc.html` | My day (view only) | — | — | out of scope (no barber access in phase 1) |
 
 ## Shared components seen across screens
 
