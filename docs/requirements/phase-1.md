@@ -98,6 +98,7 @@ Online payment/deposit (bKash, Nagad); customer accounts and history; loyalty; r
 
 - [ ] Phone OTP in phase 1, or only once spam appears?
 - [x] Should barbers see their own schedule on their phones in phase 1? **No (2026-12-17).** Barbers see nothing; only the owner sees bookings.
+- [ ] BR8 "first free barber": first in which order? **Interim (2026-12-17, backlog 2.5):** the order the caller lists the candidate barbers in; the caller must keep it stable. Still open: where that order comes from (for example an owner-set barber display order, tie-broken by id) — decide before 2.6 wires the adapter.
 - [ ] Pricing model for the first salon: monthly, one-time, or free pilot?
 - [ ] Which SMS gateway, and its cost per SMS? **Deferred (2026-12-17):** use a dummy sender that only logs messages until a gateway is chosen.
 

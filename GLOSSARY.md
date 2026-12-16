@@ -12,6 +12,7 @@ Use these terms in code, API paths, messages and docs. Each entry gives the term
 - **Booking code**: short human-readable code shown on screen and in the SMS.
 - **Source**: how the appointment was made: `ONLINE`, `WALK_IN`, `PHONE`.
 - **Slot**: a candidate start time on the slot interval grid (BR3). A slot is *free* when BR2 holds.
+- **Any available**: the customer leaves the barber open; the first free barber for the slot is assigned (C2, BR8). Avoid: random barber, auto barber.
 - **Slot interval**: spacing between start times (15 or 30 min).
 - **Buffer**: gap after each appointment before the next can start (BR4).
 - **Occupied interval**: `[start, start + total service duration + buffer)`. This is what the DB constraint checks for overlap.
