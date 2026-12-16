@@ -20,6 +20,7 @@
  */
 import type {
   AdminService,
+  AdminSession,
   Availability,
   AvailabilityDays,
   AvailabilityDaysQuery,
@@ -187,6 +188,26 @@ function isAbort(error: unknown): boolean {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    // A browser that came back through `remember-me` may not hold an XSRF-TOKEN yet
+    // (the guard's server-side call got the fresh one). The 403 response sets it, so
+    // one retry with the now-present token succeeds. Never retried on the server.
+    if (
+      !isServer() &&
+      error instanceof ApiError &&
+      error.status === 403 &&
+      error.code === "CSRF_TOKEN_INVALID" &&
+      readCookie(document.cookie, CSRF_COOKIE)
+    ) {
+      return send<T>(path, options);
+    }
+    throw error;
+  }
+}
+
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
   const method = options.method ?? "GET";
   const server = isServer();
   const headers: Record<string, string> = { Accept: "application/json, application/problem+json" };
@@ -273,9 +294,11 @@ export const publicApi = {
  * server-side fetch drops `Set-Cookie`.
  */
 export const adminApi = {
-  /** POST /api/admin/session: sets the session cookie. */
+  /** POST /api/admin/session: sets the session cookie. 401 BAD_CREDENTIALS, 429 TOO_MANY_ATTEMPTS. */
   login: (body: LoginRequest, opts?: CallOptions) =>
-    request<void>("/api/admin/session", { ...opts, method: "POST", body }),
+    request<AdminSession>("/api/admin/session", { ...opts, method: "POST", body }),
+  /** GET /api/admin/session: the logged-in owner, or 401 UNAUTHENTICATED (admin guard). */
+  getSession: (opts?: CallOptions) => request<AdminSession>("/api/admin/session", opts),
 
   /** DELETE /api/admin/session: clears the session cookie. */
   logout: (opts?: CallOptions) => request<void>("/api/admin/session", { ...opts, method: "DELETE" }),

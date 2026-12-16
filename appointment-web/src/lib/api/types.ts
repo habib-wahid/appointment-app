@@ -171,6 +171,11 @@ export interface LoginRequest {
   rememberMe: boolean;
 }
 
+/** 200 body of POST and GET /api/admin/session: the logged-in owner. */
+export interface AdminSession {
+  phone: string;
+}
+
 export interface TodayCounts {
   booked: number;
   walkIns: number;
@@ -404,7 +409,11 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "METHOD_NOT_ALLOWED"
-  | "INTERNAL_ERROR";
+  | "INTERNAL_ERROR"
+  | "UNAUTHENTICATED"
+  | "BAD_CREDENTIALS"
+  | "TOO_MANY_ATTEMPTS"
+  | "CSRF_TOKEN_INVALID";
 
 /** Extra properties error screens need, carried next to the RFC 9457 fields. */
 export interface ProblemExtras {
@@ -418,6 +427,8 @@ export interface ProblemExtras {
   bookings?: ConflictingBooking[];
   /** BR7: the cutoff that has passed. */
   changeCutoff?: Instant;
+  /** 429 TOO_MANY_ATTEMPTS on login: seconds until the next try is allowed. */
+  retryAfterSeconds?: number;
 }
 
 /** RFC 9457 problem detail, as sent with `application/problem+json`. */

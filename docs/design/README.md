@@ -25,7 +25,7 @@ Routes live under `/[lang]` (`bn` default, `en`). The status column tracks the f
 ### Owner (admin, login required)
 | Canvas file | Screen | Route | Features / rules | Status |
 |---|---|---|---|---|
-| `Login.dc.html` | Log in | `/admin/login` | A8 | todo |
+| `Login.dc.html` | Log in | `/admin/login` | A8 | done |
 | `Today.dc.html` | Today | `/admin` | A4, A5, BR11 | todo |
 | `WalkIn.dc.html` | Add walk-in | `/admin/walk-in` | A6, BR9 | todo |
 | `Reports.dc.html` | Reports | `/admin/reports` | R1 | todo |

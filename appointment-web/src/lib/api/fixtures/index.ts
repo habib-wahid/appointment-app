@@ -8,6 +8,7 @@
  */
 import type {
   AdminService,
+  AdminSession,
   Availability,
   AvailabilityDays,
   AvailabilityNow,
@@ -325,13 +326,26 @@ export const unauthenticatedProblem: ProblemDetail = {
   code: "UNAUTHENTICATED",
 };
 
+/** 200 on POST and GET /api/admin/session. */
+export const adminSession: AdminSession = { phone: "01711111111" };
+
+/** 401 on POST /api/admin/session: same answer for an unknown phone and a wrong password. */
+export const badCredentialsProblem: ProblemDetail = {
+  type: "about:blank",
+  title: "Unauthorized",
+  status: 401,
+  detail: "The mobile number or password is wrong.",
+  code: "BAD_CREDENTIALS",
+};
+
 /** 429 on POST /api/admin/session after too many failed logins. */
 export const rateLimitedProblem: ProblemDetail = {
   type: "about:blank",
-  title: "Too many requests",
+  title: "Too Many Requests",
   status: 429,
   detail: "Too many attempts. Try again later.",
-  code: "RATE_LIMITED",
+  code: "TOO_MANY_ATTEMPTS",
+  retryAfterSeconds: 300,
 };
 
 /** 400 on POST /api/public/bookings with an invalid phone number. */

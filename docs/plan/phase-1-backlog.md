@@ -51,7 +51,7 @@ Each W item is one screen or foundation piece. Screens can be built against mock
 | W1.3 | Your details + Time just taken + Limit reached states | C4, BR1, BR10 | W1.2, 2.6 | todo |
 | W1.4 | Booking confirmed | C5 | W1.3 | todo |
 | W1.5 | Manage booking, Cancelled, Too late | C6, BR7 | W1.4, 2.9 | todo |
-| W2.1 | Admin login + session guard | A8 | 0.3 | todo |
+| W2.1 | Admin login + session guard | A8 | 0.3 | done |
 | W2.2 | Today + status buttons | A4, A5, BR11 | W2.1, 2.7, 2.10 | todo |
 | W2.3 | Add walk-in | A6 | W2.2, 2.8 | todo |
 | W2.4 | Settings, Edit service, Barber hours and leave, Block time | A1, A2, A3, A7 | W2.1, 2.1–2.3 | todo |

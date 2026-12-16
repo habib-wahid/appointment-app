@@ -10,6 +10,8 @@ export type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "siz
   labelNote?: ReactNode;
   /** Fixed text before the input, e.g. "+880" or "৳". */
   prefix?: ReactNode;
+  /** Control after the input inside the box, e.g. a show-password button. */
+  suffix?: ReactNode;
   /** Help text under the input. May include an icon element. */
   hint?: ReactNode;
   /** Error text; marks the input aria-invalid and shows it in danger colours. */
@@ -28,6 +30,7 @@ export function Field({
   label,
   labelNote,
   prefix,
+  suffix,
   hint,
   error,
   size = "md",
@@ -73,6 +76,7 @@ export function Field({
           )}
           {...inputProps}
         />
+        {suffix}
       </div>
       {hintId && (
         <p id={hintId} className="flex items-center gap-1.5 text-xs text-muted">

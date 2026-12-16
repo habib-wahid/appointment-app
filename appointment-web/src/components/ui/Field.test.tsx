@@ -46,3 +46,11 @@ describe("Field", () => {
     expect(input).toBeRequired();
   });
 });
+
+describe("Field suffix", () => {
+  test("renders a control after the input", () => {
+    render(<Field id="pw" label="Password" type="password" suffix={<button type="button">Show password</button>} />);
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show password" })).toBeInTheDocument();
+  });
+});

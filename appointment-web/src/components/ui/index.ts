@@ -13,8 +13,10 @@ export {
   ChartIcon,
   CheckIcon,
   ClockIcon,
+  EyeIcon,
   InfoIcon,
   MailIcon,
   PhoneIcon,
+  ScissorsIcon,
   SettingsIcon,
 } from "./icons";
