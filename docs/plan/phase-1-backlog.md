@@ -1,6 +1,6 @@
 # Phase 1 backlog
 
-Build order follows the delivery stages in the requirements. Each item is roughly one PR. Status values: `todo` · `doing` · `done`.
+Build order follows the delivery stages in the requirements. Each item is roughly one PR. Status values: `todo` · `doing` · `done` · `deferred` · `out of scope`.
 
 ## Stage 0: foundations
 
@@ -8,7 +8,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 |---|---|---|---|
 | 0.1 | Decide the database and persistence (ADR 0002), add JPA, Flyway, Testcontainers | — | todo |
 | 0.2 | `salon` module: Salon aggregate, settings with BR defaults, seed one salon | A3, BR3–BR7, BR10, BR11 | todo |
-| 0.3 | `identity` module: admin login, secure `/api/admin/**` | A8 | todo |
+| 0.3 | `identity` module: owner login with a session cookie (ADR 0004), secure `/api/admin/**`; owner account from config until 0.1 | A8 | todo |
 | 0.4 | Error model: `ProblemDetail` with rule ID | — | todo |
 
 ## Stage 2: core
@@ -31,9 +31,9 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 
 | # | Item | Covers | Status |
 |---|---|---|---|
-| 3.1 | `notification`: SMS port + logging fake adapter + Bangla/English templates | N1 | todo |
+| 3.1 | `notification`: SMS port + dummy sender that only logs (the phase 1 default) + Bangla/English templates | N1 | todo |
 | 3.2 | `notification`: reminder scheduling 1–2 h before | N2 | todo |
-| 3.3 | `notification`: real BD gateway adapter (after the gateway is chosen) | N1, N2 | todo |
+| 3.3 | `notification`: real BD gateway adapter | N1, N2 | deferred |
 | 3.4 | `reporting`: dashboard endpoint | R1 | todo |
 
 ## Web (appointment-web)
@@ -56,7 +56,7 @@ Each W item is one screen or foundation piece. Screens can be built against mock
 | W2.3 | Add walk-in | A6 | W2.2, 2.8 | todo |
 | W2.4 | Settings, Edit service, Barber hours and leave, Block time | A1, A2, A3, A7 | W2.1, 2.1–2.3 | todo |
 | W2.5 | Reports | R1 | W2.1, 3.4 | todo |
-| W3.1 | Barber day view | — | open question | blocked |
+| W3.1 | Barber day view | — | — | out of scope (no barber access in phase 1) |
 | W4.1 | Playwright: online booking end to end, walk-in end to end | — | W1.5, W2.3 | todo |
 | W4.2 | Low-end phone pass: JS size, slow 3G load, 320px width | constraint | W1.5 | todo |
 

@@ -2,7 +2,7 @@
 
 # appointment-web
 
-The frontend: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Vitest + Testing Library. It holds the customer booking pages, the owner admin and the barber's day view, all built from the Phase 1 UI canvas.
+The frontend: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Vitest + Testing Library. It holds the customer booking pages and the owner admin, both built from the Phase 1 UI canvas.
 
 **This Next.js version differs from your training data.** Before using a Next API you have not used in this repo, read its page in `node_modules/next/dist/docs/`. Known differences already in use: `proxy.ts` replaces `middleware.ts`; `PageProps<'/route'>` and `LayoutProps<'/route'>` are global generated types; `cacheComponents` is on.
 
@@ -30,8 +30,7 @@ src/
 ├── app/
 │   └── [lang]/                     # bn (default) | en: every page lives under here
 │       ├── (customer)/             # public booking: /, /book/time, /book/details, /book/done/[code], /b/[token]
-│       ├── admin/                  # owner: login, today, walk-in, reports, settings/...
-│       └── barber/                 # read-only day view
+│       └── admin/                  # owner: login, today, walk-in, reports, settings/... (no barber routes in phase 1)
 ├── components/ui/                  # shared primitives: Button, Chip, StatusBadge, Field, Card, BottomBar
 ├── features/<feature>/             # booking, today, walk-in, settings, reports: components, hooks, tests
 ├── lib/api/                        # typed fetch client + DTO types (mirror docs/architecture/api.md)
