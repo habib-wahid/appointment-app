@@ -42,7 +42,24 @@ public class SlotEngine {
 
 	/** Returns the free start times for the barber on {@code query.date()}, ascending, in the salon's zone. */
 	public List<ZonedDateTime> freeStartTimes(SlotQuery query) {
-		Instant now = clock.instant();
+		return freeStartTimes(query, clock.instant());
+	}
+
+	/** Returns whether {@code start} is one of the free start times for {@code query} (same rules). */
+	public boolean isFree(SlotQuery query, Instant start) {
+		return isFree(query, start, clock.instant());
+	}
+
+	/**
+	 * The current instant. A caller that checks several barbers (see {@link AnyAvailableBarber})
+	 * reads it once and passes it to the overloads below, so all barbers see the same "now".
+	 */
+	Instant now() {
+		return clock.instant();
+	}
+
+	/** {@link #freeStartTimes(SlotQuery)} against a given {@code now}. */
+	List<ZonedDateTime> freeStartTimes(SlotQuery query, Instant now) {
 		var free = new ArrayList<ZonedDateTime>();
 		if (!dayIsBookable(query, now)) {
 			return free;
@@ -59,9 +76,8 @@ public class SlotEngine {
 		return free;
 	}
 
-	/** Returns whether {@code start} is one of the free start times for {@code query} (same rules). */
-	public boolean isFree(SlotQuery query, Instant start) {
-		Instant now = clock.instant();
+	/** {@link #isFree(SlotQuery, Instant)} against a given {@code now}. */
+	boolean isFree(SlotQuery query, Instant start, Instant now) {
 		ZonedDateTime local = start.atZone(query.zone());
 		return local.toLocalDate().equals(query.date())
 				&& isOnGrid(local, query.rules().slotInterval())
