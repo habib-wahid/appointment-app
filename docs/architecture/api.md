@@ -13,7 +13,7 @@ Conventions:
 | Method + path | Used by | Returns / notes | Status |
 |---|---|---|---|
 | `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs | agreed |
-| `GET /api/public/services` | Main | active services: id, name `{bn,en}`, price, durationMin | agreed |
+| `GET /api/public/services` | Main | active services in display order: id, name `{bn,en}`, price, durationMin (see Services below) | live |
 | `GET /api/public/barbers` | Barber | active barbers: id, name | agreed |
 | `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8) | agreed |
 | `GET /api/public/availability/days?serviceId&barberId?` | Barber | dates in the window with open/closed/off flags | agreed |
@@ -33,7 +33,7 @@ Conventions:
 | `POST /api/admin/appointments/{id}/status` | Today | body: ARRIVED / COMPLETED / NO_SHOW / CANCELLED. 422 for illegal transitions or `BR11` | agreed |
 | `GET /api/admin/availability/now?serviceId` | WalkIn | per barber: free now / next free | agreed |
 | `POST /api/admin/appointments` | WalkIn | body: serviceId, barberId, start, source WALK_IN or PHONE, name?, phone? | agreed |
-| `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | names bn/en, price, durationMin, active | agreed |
+| `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | `GET` list (inactive included, display order) · `GET /{id}` · `POST` → 201 + `Location` · `PUT /{id}` → 200. Body: name `{bn,en}`, price, durationMin, active. No delete: disable with `active: false`. Errors: 400 `VALIDATION_FAILED`, 404 `NOT_FOUND` (see Services below) | live |
 | `GET/PUT /api/admin/barbers/{id}` | BarberEdit | weekly hours, off day, leave; 409 when leave hits bookings (lists them) | agreed |
 | `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | agreed |
 | `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values | agreed |
@@ -63,6 +63,32 @@ Set-Cookie: XSRF-TOKEN=…; Path=/; Secure; SameSite=Lax
 ```json
 {"title": "Unauthorized", "status": 401,
  "detail": "The mobile number or password is wrong.", "code": "BAD_CREDENTIALS"}
+```
+
+### Services (backlog 2.1, A1, C1)
+
+- `id` is a UUID string. `price` is a decimal string with two decimals; the request accepts a string (`"400"`, `"400.5"`, `"400.00"`) and must be ≥ 0 with at most 2 decimals. `durationMin` is a whole number > 0 (the service alone; the buffer, BR4, is added by the slot engine). Both names are required, non-blank, ≤ 100 characters. `active` is required.
+- New services go to the end of the display order. The order is not editable yet (no design for it).
+- Validation errors name the field: `name`, `name.bn`, `name.en`, `price`, `durationMin`, `active`.
+
+```http
+GET /api/public/services
+
+200 OK
+[{"id": "00000000-0000-0000-0001-000000000001", "name": {"bn": "চুল কাটা", "en": "Haircut"},
+  "price": "300.00", "durationMin": 30}, …]
+```
+
+```http
+POST /api/admin/services          (PUT /api/admin/services/{id} takes the same body)
+X-XSRF-TOKEN: …
+
+{"name": {"bn": "চুল কাটা + দাড়ি", "en": "Haircut + beard"}, "price": "400.00", "durationMin": 45, "active": true}
+
+201 Created
+Location: /api/admin/services/00000000-0000-0000-0001-000000000003
+{"id": "00000000-0000-0000-0001-000000000003", "name": {"bn": "চুল কাটা + দাড়ি", "en": "Haircut + beard"},
+ "price": "400.00", "durationMin": 45, "active": true}
 ```
 
 ## Barber
