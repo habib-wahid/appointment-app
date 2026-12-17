@@ -337,10 +337,13 @@ export const adminApi = {
   updateService: (id: Id, body: ServiceInput, opts?: CallOptions) =>
     request<AdminService>(`/api/admin/services/${seg(id)}`, { ...opts, method: "PUT", body }),
 
+  /** GET /api/admin/barbers: all barbers, inactive included, in list order. */
+  getAdminBarbers: (opts?: CallOptions) => request<BarberSchedule[]>("/api/admin/barbers", opts),
+
   /** GET /api/admin/barbers/{id} */
   getBarber: (id: Id, opts?: CallOptions) => request<BarberSchedule>(`/api/admin/barbers/${seg(id)}`, opts),
 
-  /** PUT /api/admin/barbers/{id}. 409 when leave hits bookings (`extras.bookings`). */
+  /** PUT /api/admin/barbers/{id}. 409 `LEAVE_CLASHES_WITH_BOOKINGS` when new leave hits bookings (`extras.bookings`). */
   updateBarber: (id: Id, body: BarberScheduleInput, opts?: CallOptions) =>
     request<BarberSchedule>(`/api/admin/barbers/${seg(id)}`, { ...opts, method: "PUT", body }),
 

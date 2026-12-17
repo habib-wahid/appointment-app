@@ -270,20 +270,32 @@ export interface AdminService extends Service {
 /** Body of POST /api/admin/services and PUT /api/admin/services/{id}. */
 export type ServiceInput = Omit<AdminService, "id">;
 
+/** One working window, half-open [start, end). A day may have several (split shift). */
 export interface WorkingHours {
   day: DayOfWeek;
   start: LocalTime;
   end: LocalTime;
 }
 
-/** GET /api/admin/barbers/{id} (A2). */
+/** Leave from `start` to `end`, both inclusive. A single day has `start === end`. */
+export interface LeaveRange {
+  start: LocalDate;
+  end: LocalDate;
+}
+
+/** GET /api/admin/barbers/{id} and each entry of GET /api/admin/barbers (A2). */
 export interface BarberSchedule {
   id: Id;
   name: string;
+  /** Inactive barbers are hidden from customers. */
+  active: boolean;
+  /** List order, lower first (ties by id). Also the "any available" order (BR8). */
+  displayOrder: number;
+  /** Sorted Monday first, then by start. */
   weeklyHours: WorkingHours[];
   offDay: DayOfWeek | null;
-  /** Leave days. */
-  leave: LocalDate[];
+  /** Sorted by start. */
+  leave: LeaveRange[];
 }
 
 /** Body of PUT /api/admin/barbers/{id}. */
@@ -400,7 +412,8 @@ export interface ConflictingBooking {
   id: Id;
   code: string;
   start: Instant;
-  customerName?: string;
+  /** Null or absent for anonymous walk-ins. */
+  customerName?: string | null;
 }
 
 /** One invalid field on a 400 `VALIDATION_FAILED` problem. */
@@ -412,6 +425,8 @@ export interface FieldError {
 /** `ProblemDetail.code` values named in the contract's conventions. */
 export type ErrorCode =
   | "VALIDATION_FAILED"
+  /** 409 on PUT /api/admin/barbers/{id}: new leave falls on bookings (`bookings`). */
+  | "LEAVE_CLASHES_WITH_BOOKINGS"
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "METHOD_NOT_ALLOWED"
