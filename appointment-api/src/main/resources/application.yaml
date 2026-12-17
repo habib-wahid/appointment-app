@@ -39,7 +39,7 @@ server:
         same-site: lax
 
 salon:
-  # Phase 1 runs one salon with this fixed id (seeded by the migrations). Every module scopes
+  # Phase 1 runs one salon with this fixed id; V2__salon.sql seeds it. Every module scopes
   # its data to it until multi-salon support arrives.
   id: ${SALON_ID:00000000-0000-0000-0000-000000000001}
   # The single owner account, from config until it moves to the database. Never commit real values.

@@ -36,8 +36,8 @@ shared: depends on no module; every module may use it
 ## Persistence (ADR 0002)
 
 - Each module owns its tables. Its entities and repositories live in its `internal/` package, and no other module reads or writes those tables, not even with native SQL (e.g. `reporting` reads appointments through `booking`'s public API). `ModularityTests` cannot see SQL, so reviewers check `@Query` and `JdbcTemplate` code by hand.
-- No joins and no foreign keys across modules' tables. Refer to another module's aggregate by id only (e.g. `barber_id uuid`), and fetch its data through that module's public API.
-- Every aggregate table has a `salon_id` column.
+- No joins and no foreign keys across modules' tables. That includes `salon_id`: other modules' tables carry it without a foreign key to `salon (id)`. Refer to another module's aggregate by id only (e.g. `barber_id uuid`), and fetch its data through that module's public API.
+- Every aggregate table has a `salon_id` column (the `salon` table's own `id` is the salon id).
 - One Flyway migration history for the whole app (`db/migration`). Each migration's opening comment names its owning module and backlog item; name tables after the module's concepts (`appointment`, `barber`, `service`).
 
 ## Domain events (published by `booking`)

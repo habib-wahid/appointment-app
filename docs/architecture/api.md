@@ -12,7 +12,7 @@ Conventions:
 
 | Method + path | Used by | Returns / notes | Status |
 |---|---|---|---|
-| `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs | agreed |
+| `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs. Shape under "Salon and settings" | live |
 | `GET /api/public/services` | Main | active services in display order: id, name `{bn,en}`, price, durationMin (see Services below) | live |
 | `GET /api/public/barbers` | Barber | active barbers: id, name | agreed |
 | `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8) | agreed |
@@ -36,7 +36,7 @@ Conventions:
 | `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | `GET` list (inactive included, display order) · `GET /{id}` · `POST` → 201 + `Location` · `PUT /{id}` → 200. Body: name `{bn,en}`, price, durationMin, active. No delete: disable with `active: false`. Errors: 400 `VALIDATION_FAILED`, 404 `NOT_FOUND` (see Services below) | live |
 | `GET/PUT /api/admin/barbers/{id}` | BarberEdit | weekly hours, off day, leave; 409 when leave hits bookings (lists them) | agreed |
 | `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | agreed |
-| `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values | agreed |
+| `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values. PUT replaces all fields and returns the saved settings. Errors: 400 `VALIDATION_FAILED`, 401 `UNAUTHENTICATED`, 403 `CSRF_TOKEN_INVALID`. Shape and limits under "Salon and settings" | live |
 | `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | agreed |
 
 ### Owner session and CSRF (ADR 0004)
@@ -90,6 +90,47 @@ Location: /api/admin/services/00000000-0000-0000-0001-000000000003
 {"id": "00000000-0000-0000-0001-000000000003", "name": {"bn": "চুল কাটা + দাড়ি", "en": "Haircut + beard"},
  "price": "400.00", "durationMin": 45, "active": true}
 ```
+
+### Salon and settings (A3, backlog 0.2)
+
+Shared shape: `DayHours` = `{"day": "SATURDAY", "open": "10:00", "close": "21:00"}`. Times are `"HH:mm"` wall-clock times in the salon's zone. `open` and `close` are both `null` on a closed weekday. Responses always list all seven days, Saturday first (the Bangladesh week). Rule values are whole minutes, except `bookingWindowDays` and `maxUpcomingPerPhone`.
+
+`GET /api/public/salon` (no login). The customer pages get only what they show. Holidays come through `availability/days`, and the owner-only values (buffer, BR10, BR11) are left out.
+
+```json
+{"name": "[SALON NAME]", "phone": "[SALON PHONE]", "timezone": "Asia/Dhaka",
+ "openingHours": [{"day": "SATURDAY", "open": "10:00", "close": "21:00"}, …,
+                  {"day": "FRIDAY", "open": null, "close": null}],
+ "bookingWindowDays": 7, "minNoticeMin": 30, "cancelCutoffMin": 60}
+```
+
+`GET /api/admin/settings` returns this shape, and `PUT /api/admin/settings` takes and returns it. The values shown are the seeded defaults: the requirement defaults, plus the design's hours of 10 AM to 9 PM with Friday closed. `holidays` are salon-zone dates, returned in ascending order.
+
+```json
+{"openingHours": [{"day": "SATURDAY", "open": "10:00", "close": "21:00"}, …,
+                  {"day": "FRIDAY", "open": null, "close": null}],
+ "holidays": ["2027-03-20"],
+ "slotIntervalMin": 30, "bufferMin": 5, "bookingWindowDays": 7, "minNoticeMin": 30,
+ "cancelCutoffMin": 60, "maxUpcomingPerPhone": 2, "noShowGraceMin": 15}
+```
+
+PUT validation: every field is required. A failure returns 400 `VALIDATION_FAILED` with `errors[].field` set to the JSON path, for example `slotIntervalMin` or `openingHours[6].close`. The limits are input limits for the owner's form, not rule values.
+
+| Field | Rule | Allowed |
+|---|---|---|
+| `slotIntervalMin` | BR3 | 15 or 30 |
+| `bufferMin` | BR4 | 0–60 |
+| `bookingWindowDays` | BR5 | 1–60 |
+| `minNoticeMin` | BR6 | 0–1440 |
+| `cancelCutoffMin` | BR7 | 0–2880 |
+| `maxUpcomingPerPhone` | BR10 | 1–10 |
+| `noShowGraceMin` | BR11 | 0–120 |
+| `openingHours` | A3 | exactly 7 entries, one per weekday. `open`/`close` must be `HH:mm`, both set or both null, and `close` after `open` on the same day (no overnight hours) |
+| `holidays` | A3 | ISO dates, no duplicates, at most 366 |
+
+Concurrent PUTs: last write wins (no version field in phase 1). Existing bookings are kept when settings change; see "Open questions" in docs/requirements/phase-1.md.
+
+If the body cannot be parsed (an unknown `day`, a bad date, a field of the wrong type), the response is 400 `BAD_REQUEST`.
 
 ## Barber
 
