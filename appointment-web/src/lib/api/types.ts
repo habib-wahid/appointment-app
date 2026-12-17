@@ -48,7 +48,10 @@ export type AppointmentStatus = "BOOKED" | "ARRIVED" | "COMPLETED" | "CANCELLED"
 /** GLOSSARY: Source. */
 export type AppointmentSource = "ONLINE" | "WALK_IN" | "PHONE";
 
-/** Opening hours for one weekday. `open`/`close` are null when the salon is closed that day. */
+/**
+ * Opening hours for one weekday. `open`/`close` are null when the salon is closed that day.
+ * Responses list all seven days, Saturday first.
+ */
 export interface DayHours {
   day: DayOfWeek;
   open: LocalTime | null;
@@ -298,7 +301,10 @@ export interface TimeBlock extends CreateBlockRequest {
   id: Id;
 }
 
-/** GET/PUT /api/admin/settings (A3). Every rule value is owner-configurable. */
+/**
+ * GET/PUT /api/admin/settings (A3). Every rule value is owner-configurable. PUT replaces every
+ * field; the input limits are listed in docs/architecture/api.md ("Salon and settings").
+ */
 export interface SalonSettings {
   openingHours: DayHours[];
   holidays: LocalDate[];

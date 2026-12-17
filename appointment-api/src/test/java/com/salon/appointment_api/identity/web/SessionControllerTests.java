@@ -211,8 +211,9 @@ class SessionControllerTests {
 
 	@Test
 	void publicPathsNeedNoLogin() throws Exception {
-		// No public endpoints exist yet, so this reaches MVC and is a plain 404, not 401/403.
-		mvc.perform(get("/api/public/salon"))
+		mvc.perform(get("/api/public/salon")).andExpect(status().isOk());
+		// An unknown public path reaches MVC and is a plain 404, not 401/403.
+		mvc.perform(get("/api/public/no-such-endpoint"))
 			.andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
 	}
