@@ -347,9 +347,20 @@ export const adminApi = {
   updateBarber: (id: Id, body: BarberScheduleInput, opts?: CallOptions) =>
     request<BarberSchedule>(`/api/admin/barbers/${seg(id)}`, { ...opts, method: "PUT", body }),
 
-  /** POST /api/admin/blocks. 409 on clash (`extras.bookings`). */
+  /**
+   * POST /api/admin/blocks (A7) → 201. 409 `BLOCK_CLASHES_WITH_BOOKINGS` (`extras.bookings`) or
+   * `BLOCK_OVERLAPS_BLOCK` (`extras.blocks`).
+   */
   createBlock: (body: CreateBlockRequest, opts?: CallOptions) =>
     request<TimeBlock>("/api/admin/blocks", { ...opts, method: "POST", body }),
+
+  /** GET /api/admin/blocks?date&barberId?: the day's blocks, sorted by start. */
+  getBlocks: (date: LocalDate, barberId?: Id, opts?: CallOptions) =>
+    request<TimeBlock[]>("/api/admin/blocks", { ...opts, query: { date, barberId } }),
+
+  /** DELETE /api/admin/blocks/{id} → 204. */
+  deleteBlock: (id: Id, opts?: CallOptions) =>
+    request<void>(`/api/admin/blocks/${seg(id)}`, { ...opts, method: "DELETE" }),
 
   /** GET /api/admin/settings */
   getSettings: (opts?: CallOptions) => request<SalonSettings>("/api/admin/settings", opts),

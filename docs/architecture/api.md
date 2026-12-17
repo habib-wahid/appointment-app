@@ -36,7 +36,9 @@ Conventions:
 | `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | `GET` list (inactive included, display order) · `GET /{id}` · `POST` → 201 + `Location` · `PUT /{id}` → 200. Body: name `{bn,en}`, price, durationMin, active. No delete: disable with `active: false`. Errors: 400 `VALIDATION_FAILED`, 404 `NOT_FOUND` (see Services below) | live |
 | `GET /api/admin/barbers` | Settings | all barbers, inactive included, in list order: `BarberSchedule[]` (same shape as below). Added 2026-12-17 (backlog 2.2) | live |
 | `GET/PUT /api/admin/barbers/{id}` | BarberEdit | `BarberSchedule`: name, active, displayOrder, weeklyHours, offDay, leave. PUT replaces all of them → 200 `BarberSchedule`. Errors: 409 `LEAVE_CLASHES_WITH_BOOKINGS` with `bookings[]` when new leave falls on bookings, 400 `VALIDATION_FAILED`, 404 `NOT_FOUND`. See [Barbers](#barbers-a2) | live |
-| `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | agreed |
+| `POST /api/admin/blocks` | BlockTime | body: barberId, start, end, reason? → 201 `TimeBlock` + `Location`. Errors: 409 `BLOCK_CLASHES_WITH_BOOKINGS` with `bookings[]`, 409 `BLOCK_OVERLAPS_BLOCK` with `blocks[]`, 400 `VALIDATION_FAILED`, 404 `NOT_FOUND` (unknown barber). See [Time blocks](#time-blocks-a7) | live |
+| `GET /api/admin/blocks?date&barberId?` | BlockTime, Settings | the salon's blocks on that salon-zone date, optionally of one barber: `TimeBlock[]` sorted by start. Added 2026-12-17 (backlog 2.3) | live |
+| `DELETE /api/admin/blocks/{id}` | BlockTime | 204; the time is free again. 404 `NOT_FOUND`. Needs the CSRF header. Added 2026-12-17 (backlog 2.3) | live |
 | `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values. PUT replaces all fields and returns the saved settings. Errors: 400 `VALIDATION_FAILED`, 401 `UNAUTHENTICATED`, 403 `CSRF_TOKEN_INVALID`. Shape and limits under "Salon and settings" | live |
 | `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | agreed |
 
@@ -84,6 +86,47 @@ X-XSRF-TOKEN: …
  "code": "LEAVE_CLASHES_WITH_BOOKINGS",
  "bookings": [{"id": "…", "code": "BK-4821", "start": "2026-12-20T05:00:00Z", "customerName": "Arif"}]}
 ```
+
+### Time blocks (A7)
+
+Backlog 2.3. A time block takes a barber out of bookings for part of one day (lunch, an errand, leaving early); customers do not see why (BR2).
+
+- `start` and `end` are instants, half-open `[start, end)`. They must be on whole minutes, `end` after `start`, and both on the same date in the salon's zone (no block across or up to midnight: the latest end is 23:59; for whole days use leave). The block is stored as that date plus wall-clock times, so a later zone change does not move it.
+- `reason` is optional free text, ≤ 100 characters; blank is stored as `null`. The design offers Lunch / Errand / Leaving early / Other; the API does not restrict the text.
+- Blocking outside the barber's working hours, on a day off or for an inactive barber is allowed (harmless).
+- Validation (400 `VALIDATION_FAILED`, `errors[].field` = `barberId`, `start`, `end` or `reason`).
+- Blocks of one barber may touch but not overlap: 409 `BLOCK_OVERLAPS_BLOCK`, `blocks[]` = the barber's blocks in the way (empty if another session saved one at the same moment). The database enforces it too.
+- Bookings in the way (409 `BLOCK_CLASHES_WITH_BOOKINGS`): `BOOKED` or `ARRIVED` appointments, past or future, whose occupied time (service + buffer, BR4) overlaps the block; nothing is saved. Bookings exist from backlog 2.6; until then this never fires.
+- Changing a block: delete it and create a new one (no PUT; the design has no edit).
+
+```http
+POST /api/admin/blocks
+X-XSRF-TOKEN: …
+
+{"barberId": "00000000-0000-0000-0000-0000000000b3",
+ "start": "2026-12-13T06:00:00Z", "end": "2026-12-13T06:45:00Z", "reason": "Lunch"}
+
+201 Created
+Location: /api/admin/blocks/5b0c…
+{"id": "5b0c…", "barberId": "00000000-0000-0000-0000-0000000000b3",
+ "start": "2026-12-13T06:00:00Z", "end": "2026-12-13T06:45:00Z", "reason": "Lunch"}
+```
+
+```json
+{"title": "Conflict", "status": 409,
+ "detail": "1 booking falls in this time. Move it or cancel it first.",
+ "code": "BLOCK_CLASHES_WITH_BOOKINGS",
+ "bookings": [{"id": "…", "code": "BK-4821", "start": "2026-12-13T06:30:00Z", "customerName": "Sakib"}]}
+```
+
+```json
+{"title": "Conflict", "status": 409,
+ "detail": "This barber already has time blocked then. Change the times or remove that block first.",
+ "code": "BLOCK_OVERLAPS_BLOCK",
+ "blocks": [{"id": "…", "barberId": "…", "start": "2026-12-13T06:00:00Z", "end": "2026-12-13T06:45:00Z", "reason": "Lunch"}]}
+```
+
+`GET /api/admin/blocks?date=2026-12-13&barberId=…` → `200 [TimeBlock, …]` (same shape as the 201 body).
 
 ### Owner session and CSRF (ADR 0004)
 

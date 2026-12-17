@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A booking that stands in the way of new leave (and later of a time block). Sent to the owner
+ * A booking that stands in the way of new leave or a new time block. Sent to the owner
  * in the {@code bookings} list of the 409 so the screen can name it.
  *
  * @param id           the appointment id
