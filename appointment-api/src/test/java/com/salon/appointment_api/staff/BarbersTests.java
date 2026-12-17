@@ -99,6 +99,24 @@ class BarbersTests {
 	}
 
 	@Test
+	void scheduleListsThatDatesTimeBlocksAsStoredWallClockTimes_A7_BR2() {
+		String insert = "INSERT INTO barber_time_block (id, salon_id, barber_id, block_date, start_time, end_time, reason)"
+				+ " VALUES (?, ?, ?, ?::date, ?::time, ?::time, 'Lunch')";
+		jdbc.update(insert, UUID.randomUUID(), SALON, SAJIB, "2026-12-23", "17:00", "17:30");
+		jdbc.update(insert, UUID.randomUUID(), SALON, SAJIB, "2026-12-23", "15:00", "15:45");
+		jdbc.update(insert, UUID.randomUUID(), SALON, SAJIB, "2026-12-24", "12:00", "12:45");
+
+		assertThat(barbers.schedule(SALON, SAJIB, LocalDate.parse("2026-12-23")).orElseThrow().timeBlocks())
+			.containsExactly(new BlockedWindow(LocalTime.of(15, 0), LocalTime.of(15, 45)),
+					new BlockedWindow(LocalTime.of(17, 0), LocalTime.of(17, 30)));
+	}
+
+	@Test
+	void scheduleWithoutBlocksHasNoTimeBlocks_A7() {
+		assertThat(barbers.schedule(SALON, SAJIB, LocalDate.parse("2026-12-23")).orElseThrow().timeBlocks()).isEmpty();
+	}
+
+	@Test
 	void scheduleOfUnknownBarberIsEmpty() {
 		assertThat(barbers.schedule(SALON, UUID.randomUUID(), LocalDate.parse("2026-12-23"))).isEmpty();
 	}

@@ -419,6 +419,11 @@ class BarberControllerTests {
 			return List.copyOf(clashes);
 		}
 
+		@Override
+		public List<ConflictingBooking> bookingsOverlapping(UUID barberId, Instant start, Instant end) {
+			return List.of();
+		}
+
 	}
 
 }

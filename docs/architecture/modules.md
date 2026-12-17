@@ -20,6 +20,7 @@ The backend is a modular monolith (see ADR 0001). Each module is a direct subpac
 
 ```
 booking ──▶ scheduling ──▶ staff, catalog, salon
+staff ──▶ salon   (the salon's zone, to store time blocks as wall-clock times per date; salon must therefore never depend on staff: use an event or a salon-owned port if it needs barber data)
 booking ──▶ staff, catalog, salon   (staff: the UpcomingBookingsCheck port it implements, and barber names)
 notification ◀── events ── booking
 reporting    ◀── events ── booking   (or read-only queries on booking's public API)
@@ -30,7 +31,7 @@ shared: depends on no module; every module may use it
 - `shared` is an **open** module (`@ApplicationModule(type = OPEN)`): any module may use any of its types, including sub-packages such as `shared.web`. A module that declares `allowedDependencies` must still list `"shared"` there (e.g. `allowedDependencies = { "shared" }` for `identity`); an explicit list without it fails `ModularityTests`. Keep it small: only cross-cutting, rule-free code goes here.
 
 - `scheduling` holds no state of its own. It reads schedules, services and settings, and also reads existing appointments through a port that `booking` provides, so the cycle is broken with an interface that `scheduling` owns and `booking` implements.
-- `staff` owns the port `UpcomingBookingsCheck` (which of a barber's upcoming bookings fall on given dates) and asks it before saving new leave (A2). `booking` implements it in 2.6, so `booking ──▶ staff` (the port's types only); until then `staff` uses the port's built-in `NONE`. Its public read API for scheduling is `staff.Barbers` (`activeInOrder`, `schedule`).
+- `staff` owns the port `UpcomingBookingsCheck` (which of a barber's upcoming bookings fall on given dates or overlap a time range) and asks it before saving new leave (A2). `booking` implements it in 2.6, so `booking ──▶ staff` (the port's types only); until then `staff` uses the port's built-in `NONE`. It also asks it (`bookingsOverlapping`) before saving a time block (A7). `booking` serializes against leave and time-block saves through a row lock offered by `staff.Barbers` (2.6), never by SQL on `barber`. Its public read API for scheduling is `staff.Barbers` (`activeInOrder`, `schedule`; `BarberDaySchedule.timeBlocks` maps onto `BarberDay.timeBlocks`).
 - `booking` re-runs the slot check inside the same transaction as the insert. The DB exclusion constraint is the final guard (BR1).
 - `notification` and `reporting` never call into `booking` to change anything. They react to events.
 

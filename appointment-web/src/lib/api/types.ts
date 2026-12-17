@@ -301,16 +301,25 @@ export interface BarberSchedule {
 /** Body of PUT /api/admin/barbers/{id}. */
 export type BarberScheduleInput = Omit<BarberSchedule, "id">;
 
-/** Body of POST /api/admin/blocks (A7). */
+/**
+ * Body of POST /api/admin/blocks (A7). `start`/`end`: whole minutes, half-open, on one date in the
+ * salon's zone. `reason`: optional, ≤ 100 characters.
+ */
 export interface CreateBlockRequest {
   barberId: Id;
   start: Instant;
   end: Instant;
-  reason: string;
+  reason?: string | null;
 }
 
-export interface TimeBlock extends CreateBlockRequest {
+/** POST /api/admin/blocks (201) and each entry of GET /api/admin/blocks. */
+export interface TimeBlock {
   id: Id;
+  barberId: Id;
+  start: Instant;
+  end: Instant;
+  /** Null when the owner gave none. */
+  reason: string | null;
 }
 
 /**
@@ -427,6 +436,10 @@ export type ErrorCode =
   | "VALIDATION_FAILED"
   /** 409 on PUT /api/admin/barbers/{id}: new leave falls on bookings (`bookings`). */
   | "LEAVE_CLASHES_WITH_BOOKINGS"
+  /** 409 on POST /api/admin/blocks: bookings fall in the new block (`bookings`). */
+  | "BLOCK_CLASHES_WITH_BOOKINGS"
+  /** 409 on POST /api/admin/blocks: the barber already has a block then (`blocks`). */
+  | "BLOCK_OVERLAPS_BLOCK"
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "METHOD_NOT_ALLOWED"
@@ -446,6 +459,8 @@ export interface ProblemExtras {
   upcomingBookings?: UpcomingBooking[];
   /** Leave / block clash */
   bookings?: ConflictingBooking[];
+  /** BLOCK_OVERLAPS_BLOCK: the barber's blocks in the way (may be empty on a race). */
+  blocks?: TimeBlock[];
   /** BR7: the cutoff that has passed. */
   changeCutoff?: Instant;
   /** 429 TOO_MANY_ATTEMPTS on login: seconds until the next try is allowed. */

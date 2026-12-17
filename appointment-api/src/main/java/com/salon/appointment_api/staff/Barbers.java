@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.salon.appointment_api.staff.internal.Barber;
 import com.salon.appointment_api.staff.internal.BarberRepository;
+import com.salon.appointment_api.staff.internal.TimeBlockRepository;
 import com.salon.appointment_api.staff.internal.WorkingHours;
 
 import org.springframework.stereotype.Service;
@@ -22,8 +23,11 @@ public class Barbers {
 
 	private final BarberRepository repository;
 
-	Barbers(BarberRepository repository) {
+	private final TimeBlockRepository timeBlocks;
+
+	Barbers(BarberRepository repository, TimeBlockRepository timeBlocks) {
 		this.repository = repository;
+		this.timeBlocks = timeBlocks;
 	}
 
 	/**
@@ -37,23 +41,26 @@ public class Barbers {
 	}
 
 	/**
-	 * One barber's schedule on a date: that weekday's working hours, and whether the date is the
-	 * weekly off day or a leave day (BR2). Empty if the salon has no such barber. An inactive
+	 * One barber's schedule on a date: that weekday's working hours, whether the date is the
+	 * weekly off day or a leave day, and the time blocks on that date (BR2, A7). Empty if the salon has no such barber. An inactive
 	 * barber is returned with {@code active = false}; treat that as not working.
 	 */
 	public Optional<BarberDaySchedule> schedule(UUID salonId, UUID barberId, LocalDate date) {
 		return repository.findByIdAndSalonId(barberId, salonId).map(barber -> scheduleOf(barber, date));
 	}
 
-	private static BarberDaySchedule scheduleOf(Barber barber, LocalDate date) {
+	private BarberDaySchedule scheduleOf(Barber barber, LocalDate date) {
 		List<WorkingWindow> hours = barber.getWeeklyHours().stream()
 			.filter(h -> h.day() == date.getDayOfWeek())
 			.sorted(Comparator.comparing(WorkingHours::start))
 			.map(h -> new WorkingWindow(h.start(), h.end()))
 			.toList();
 		boolean onLeave = barber.getLeave().stream().anyMatch(l -> l.includes(date));
-		return new BarberDaySchedule(barber.getId(), date, barber.isActive(), hours, date.getDayOfWeek() == barber.getWeeklyOffDay(),
-				onLeave);
+		List<BlockedWindow> blocks = timeBlocks.findByBarberIdAndDateOrderByStartAsc(barber.getId(), date).stream()
+			.map(b -> new BlockedWindow(b.getStart(), b.getEnd()))
+			.toList();
+		return new BarberDaySchedule(barber.getId(), date, barber.isActive(), hours,
+				date.getDayOfWeek() == barber.getWeeklyOffDay(), onLeave, blocks);
 	}
 
 }
