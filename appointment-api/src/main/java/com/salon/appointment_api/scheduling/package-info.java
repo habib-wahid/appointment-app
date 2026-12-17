@@ -3,15 +3,16 @@
  * "any available" the free start times across barbers with the barber each one is assigned to
  * ({@link com.salon.appointment_api.scheduling.AnyAvailableBarber}, C2, BR8).
  *
- * <p>Holds no state. Backlog items 2.4 and 2.5 are pure domain logic that takes its inputs as
- * plain records. The adapters that read them from {@code staff}, {@code catalog} and {@code salon}
- * ({@code salon.Salons}, available since 0.2) are not wired yet; {@code allowedDependencies} is
- * widened when they are, at the latest with booking (2.6) (see docs/architecture/modules.md). Existing appointments are read through
- * {@link com.salon.appointment_api.scheduling.OccupiedIntervals}, a port that {@code booking}
- * implements.
+ * <p>Holds no state. {@link com.salon.appointment_api.scheduling.SlotEngine} and
+ * {@link com.salon.appointment_api.scheduling.AnyAvailableBarber} are pure domain logic (2.4, 2.5).
+ * {@link com.salon.appointment_api.scheduling.Availability} (2.6) is the public API: it reads their
+ * inputs from {@code salon} (settings), {@code staff} (schedules, BR8 order) and existing
+ * appointments through {@link com.salon.appointment_api.scheduling.OccupiedIntervals}, a port that
+ * {@code booking} implements. {@code catalog} is used by the public availability endpoints to
+ * resolve the service's duration.
  */
 @org.springframework.modulith.ApplicationModule(
 		displayName = "Scheduling",
-		allowedDependencies = {}
+		allowedDependencies = { "shared", "salon", "staff", "catalog" }
 )
 package com.salon.appointment_api.scheduling;

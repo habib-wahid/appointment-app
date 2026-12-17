@@ -15,8 +15,8 @@ Conventions:
 | `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs. Shape under "Salon and settings" | live |
 | `GET /api/public/services` | Main | active services in display order: id, name `{bn,en}`, price, durationMin (see Services below) | live |
 | `GET /api/public/barbers` | Barber | active barbers `[{id, name}]` in list order (display order, then id; the order "any available" uses, BR8). See [Barbers](#barbers-a2) | live |
-| `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8) | agreed |
-| `GET /api/public/availability/days?serviceId&barberId?` | Barber | dates in the window with open/closed/off flags | agreed |
+| `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8). See [Availability](#availability-c2-c3) | live |
+| `GET /api/public/availability/days?serviceId&barberId?` | Barber | dates in the window with open/closed/off flags. See [Availability](#availability-c2-c3) | live |
 | `POST /api/public/bookings` | Details | body: serviceId, barberId?, start, name, phone, locale → 201 code, manageToken, assigned barber. Errors: 409 `BR1` with `alternatives[]`, 409 `BR10` with upcoming bookings, 422 `BR6` | agreed |
 | `GET /api/public/bookings/{manageToken}` | Manage, TooLate | booking + `canChange` + `changeCutoff` | agreed |
 | `POST /api/public/bookings/{manageToken}/cancel` | Manage | 422 `BR7` past cutoff | agreed |
@@ -41,6 +41,31 @@ Conventions:
 | `DELETE /api/admin/blocks/{id}` | BlockTime | 204; the time is free again. 404 `NOT_FOUND`. Needs the CSRF header. Added 2026-12-17 (backlog 2.3) | live |
 | `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values. PUT replaces all fields and returns the saved settings. Errors: 400 `VALIDATION_FAILED`, 401 `UNAUTHENTICATED`, 403 `CSRF_TOKEN_INVALID`. Shape and limits under "Salon and settings" | live |
 | `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | agreed |
+
+### Availability (C2, C3)
+
+Backlog 2.6. Both endpoints use the one slot check (`scheduling.Availability`, BR2, BR9) with the values in the salon settings (BR3–BR6) and act as the customer (minimum notice applies, BR6).
+
+- `serviceId` is required; the service must be active. `barberId` is optional; absent = "any available" (BR8). A given barber must be active.
+- **`/availability`**: `date` is a salon-zone date (`YYYY-MM-DD`). `slots` lists every free start time on the slot grid (BR3), ascending, as instants. In "any available" mode a start is listed once if at least one active barber is free; the barber is picked only when booking (BR8: first free barber in list order), so slots carry no barber. A date in the past or after the booking window gives `slots: []`, not an error.
+- **`/availability/days`**: one entry per date from the salon's today to today + `bookingWindowDays`, inclusive (BR5; with the default 7 that is 8 dates). `state`: `CLOSED` = the salon is closed (closed weekday or holiday); `OFF` = the salon is open but the barber is not working (weekly off day, leave, no hours that weekday); for "any available", `OFF` only when no active barber works; `OPEN` otherwise. An `OPEN` day can still have no free start left (fully booked, or today past the last start that respects minimum notice); the slot list then is empty.
+- Errors: 404 `NOT_FOUND` (unknown or inactive service, unknown or inactive barber), 400 `BAD_REQUEST` (missing or malformed `serviceId`, `barberId` or `date`).
+
+```http
+GET /api/public/availability?serviceId=00000000-0000-0000-0001-000000000003&barberId=00000000-0000-0000-0000-0000000000b2&date=2026-12-14
+
+200 OK
+{"date": "2026-12-14",
+ "slots": [{"start": "2026-12-14T09:30:00Z"}, {"start": "2026-12-14T10:30:00Z"}, {"start": "2026-12-14T11:00:00Z"}]}
+```
+
+```http
+GET /api/public/availability/days?serviceId=00000000-0000-0000-0001-000000000003
+
+200 OK
+{"days": [{"date": "2026-12-19", "state": "OPEN"}, {"date": "2026-12-20", "state": "OPEN"}, …,
+          {"date": "2026-12-25", "state": "CLOSED"}, {"date": "2026-12-26", "state": "OPEN"}]}
+```
 
 ### Barbers (A2)
 

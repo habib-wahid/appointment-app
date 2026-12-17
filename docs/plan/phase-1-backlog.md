@@ -20,7 +20,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 | 2.3 | `staff`: time blocks | A7 | done |
 | 2.4 | `scheduling`: slot engine (pure domain, unit-tested first) | C3, BR2, BR3, BR4, BR5, BR6 | done |
 | 2.5 | `scheduling`: "any available" | C2, BR8 | done |
-| 2.6 | `booking`: create appointment + DB exclusion constraint + booking code | C4, C5, BR1, BR10 | todo |
+| 2.6 | `booking`: create appointment + DB exclusion constraint + booking code | C4, C5, BR1, BR10 | doing (part A done: scheduling adapter `Availability` + public availability endpoints, C2, C3) |
 | 2.7 | `booking`: status lifecycle + no-show grace | A5, BR11 | todo |
 | 2.8 | `booking`: walk-in / phone entry through the same check | A6, BR9 | todo |
 | 2.9 | `booking`: cancel / reschedule via token link | C6, BR7 | todo |
