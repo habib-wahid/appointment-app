@@ -46,7 +46,7 @@ Each W item is one screen or foundation piece. Screens can be built against mock
 | W0.2 | i18n routing: `app/[lang]`, `bn`/`en` dictionaries, `proxy.ts` locale redirect, LocaleToggle | constraint | — | done |
 | W0.3 | UI primitives: Button, ChoiceChip, StatusBadge, Field, Notice, BottomBar, StepProgress | — | — | done |
 | W0.4 | API client + types + ProblemDetail → error state mapping, mock fixtures for tests | — | api.md agreed | done |
-| W1.1 | Choose a service | C1 | W0.3, W0.4, 2.1 | todo |
+| W1.1 | Choose a service | C1 | W0.3, W0.4, 2.1 | done |
 | W1.2 | Barber and time | C2, C3 | W1.1, 2.4, 2.5 | todo |
 | W1.3 | Your details + Time just taken + Limit reached states | C4, BR1, BR10 | W1.2, 2.6 | todo |
 | W1.4 | Booking confirmed | C5 | W1.3 | todo |

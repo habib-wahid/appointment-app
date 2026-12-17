@@ -5,7 +5,22 @@
   },
   "home": {
     "salonName": "[SALON NAME]",
-    "comingSoon": "Online booking is coming soon."
+    "tagline": "Book your visit"
+  },
+  "chooseService": {
+    "step": "Step 1 of 3 · Service",
+    "title": "Choose a service",
+    "subtitle": "Pick one. You can add more at the counter.",
+    "durationMin": "{count} min",
+    "continue": "Continue",
+    "noneSelected": "No service chosen yet",
+    "loading": "Loading services…",
+    "emptyTitle": "No services to book right now",
+    "emptyBody": "Please check back later, or call or visit the salon.",
+    "errorTitle": "Could not load the services",
+    "errorBody": "Something went wrong on our side. Please try again.",
+    "retry": "Try again",
+    "retrying": "Trying again…"
   },
   "localeToggle": {
     "label": "Language",
