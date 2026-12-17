@@ -16,7 +16,7 @@ Build order follows the delivery stages in the requirements. Each item is roughl
 | # | Item | Covers | Status |
 |---|---|---|---|
 | 2.1 | `catalog`: service CRUD (admin) + public list | A1, C1 | done |
-| 2.2 | `staff`: barbers, weekly hours, off day, leave | A2 | todo |
+| 2.2 | `staff`: barbers, weekly hours, off day, leave | A2 | done |
 | 2.3 | `staff`: time blocks | A7 | todo |
 | 2.4 | `scheduling`: slot engine (pure domain, unit-tested first) | C3, BR2, BR3, BR4, BR5, BR6 | done |
 | 2.5 | `scheduling`: "any available" | C2, BR8 | done |

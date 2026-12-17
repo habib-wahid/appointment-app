@@ -220,9 +220,11 @@ export const availabilityNow: AvailabilityNow = {
 export const karimSchedule: BarberSchedule = {
   id: karim.id,
   name: karim.name,
+  active: true,
+  displayOrder: 2,
   weeklyHours: DAYS.filter((d) => d !== "FRIDAY").map((day) => ({ day, start: "10:00", end: "21:00" })),
   offDay: "FRIDAY",
-  leave: ["2026-12-24"],
+  leave: [{ start: "2026-12-24", end: "2026-12-24" }],
 };
 
 export const dailyReport: Report = {

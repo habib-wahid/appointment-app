@@ -14,7 +14,7 @@ Conventions:
 |---|---|---|---|
 | `GET /api/public/salon` | all | name, phone, timezone, open hours, booking window, cutoffs. Shape under "Salon and settings" | live |
 | `GET /api/public/services` | Main | active services in display order: id, name `{bn,en}`, price, durationMin (see Services below) | live |
-| `GET /api/public/barbers` | Barber | active barbers: id, name | agreed |
+| `GET /api/public/barbers` | Barber | active barbers `[{id, name}]` in list order (display order, then id; the order "any available" uses, BR8). See [Barbers](#barbers-a2) | live |
 | `GET /api/public/availability?serviceId&barberId?&date` | Barber | free start times for the day; `barberId` absent = any (BR8) | agreed |
 | `GET /api/public/availability/days?serviceId&barberId?` | Barber | dates in the window with open/closed/off flags | agreed |
 | `POST /api/public/bookings` | Details | body: serviceId, barberId?, start, name, phone, locale → 201 code, manageToken, assigned barber. Errors: 409 `BR1` with `alternatives[]`, 409 `BR10` with upcoming bookings, 422 `BR6` | agreed |
@@ -34,10 +34,56 @@ Conventions:
 | `GET /api/admin/availability/now?serviceId` | WalkIn | per barber: free now / next free | agreed |
 | `POST /api/admin/appointments` | WalkIn | body: serviceId, barberId, start, source WALK_IN or PHONE, name?, phone? | agreed |
 | `GET/POST/PUT /api/admin/services[/{id}]` | ServiceEdit | `GET` list (inactive included, display order) · `GET /{id}` · `POST` → 201 + `Location` · `PUT /{id}` → 200. Body: name `{bn,en}`, price, durationMin, active. No delete: disable with `active: false`. Errors: 400 `VALIDATION_FAILED`, 404 `NOT_FOUND` (see Services below) | live |
-| `GET/PUT /api/admin/barbers/{id}` | BarberEdit | weekly hours, off day, leave; 409 when leave hits bookings (lists them) | agreed |
+| `GET /api/admin/barbers` | Settings | all barbers, inactive included, in list order: `BarberSchedule[]` (same shape as below). Added 2026-12-17 (backlog 2.2) | live |
+| `GET/PUT /api/admin/barbers/{id}` | BarberEdit | `BarberSchedule`: name, active, displayOrder, weeklyHours, offDay, leave. PUT replaces all of them → 200 `BarberSchedule`. Errors: 409 `LEAVE_CLASHES_WITH_BOOKINGS` with `bookings[]` when new leave falls on bookings, 400 `VALIDATION_FAILED`, 404 `NOT_FOUND`. See [Barbers](#barbers-a2) | live |
 | `POST /api/admin/blocks` | BlockTime | barberId, start, end, reason; 409 on clash (lists bookings) | agreed |
 | `GET/PUT /api/admin/settings` | Settings | opening hours, holidays, BR3–BR7, BR10, BR11 values. PUT replaces all fields and returns the saved settings. Errors: 400 `VALIDATION_FAILED`, 401 `UNAUTHENTICATED`, 403 `CSRF_TOKEN_INVALID`. Shape and limits under "Salon and settings" | live |
 | `GET /api/admin/reports?period=day|month&date` | Reports | counts, revenue (completed only), online share, no-shows, per barber, last 7 days | agreed |
+
+### Barbers (A2)
+
+Backlog 2.2. Times are wall-clock `HH:mm` and dates `YYYY-MM-DD`, both in the salon's zone.
+
+- `weeklyHours`: one entry per working window, `{day, start, end}`, half-open `[start, end)`. A day may have several windows (split shift); a day with none is not worked. Sorted Monday first, then by start.
+- `offDay`: weekly off day (`MONDAY` … `SUNDAY`) or `null`.
+- `leave`: inclusive date ranges `{start, end}`; a single day has `start = end`. Sorted by start.
+- `displayOrder`: integer ≥ 0, lower first; ties broken by id. Also the "any available" order (BR8, open question in `docs/requirements/phase-1.md`).
+- PUT validation (400 `VALIDATION_FAILED`, `errors[].field` points at the entry): `end` after `start`; windows on the same day may touch but not overlap; no window on `offDay`; leave `end` not before `start`; leave ranges may not overlap; `name` not blank (≤ 100 chars).
+- Leave clash (409 `LEAVE_CLASHES_WITH_BOOKINGS`): only leave ranges that are new in this PUT are checked; nothing is saved. Bookings exist from backlog 2.6; until then this never fires. Changing hours, the off day or `active` does not check bookings yet.
+
+```http
+GET /api/public/barbers
+
+200 OK
+[{"id": "00000000-0000-0000-0000-0000000000b1", "name": "Rahim"},
+ {"id": "00000000-0000-0000-0000-0000000000b2", "name": "Karim"},
+ {"id": "00000000-0000-0000-0000-0000000000b3", "name": "Sajib"}]
+```
+
+```http
+PUT /api/admin/barbers/00000000-0000-0000-0000-0000000000b3
+X-XSRF-TOKEN: …
+
+{"name": "Sajib", "active": true, "displayOrder": 3, "offDay": "FRIDAY",
+ "weeklyHours": [
+   {"day": "MONDAY", "start": "10:00", "end": "18:00"},
+   {"day": "WEDNESDAY", "start": "10:00", "end": "13:00"},
+   {"day": "WEDNESDAY", "start": "14:00", "end": "21:00"}
+ ],
+ "leave": [{"start": "2026-12-20", "end": "2026-12-20"}]}
+
+200 OK
+{"id": "00000000-0000-0000-0000-0000000000b3", "name": "Sajib", "active": true, "displayOrder": 3,
+ "offDay": "FRIDAY", "weeklyHours": [ …as sent, sorted… ],
+ "leave": [{"start": "2026-12-20", "end": "2026-12-20"}]}
+```
+
+```json
+{"title": "Conflict", "status": 409,
+ "detail": "1 booking falls on the new leave. Move it to another barber or cancel it first.",
+ "code": "LEAVE_CLASHES_WITH_BOOKINGS",
+ "bookings": [{"id": "…", "code": "BK-4821", "start": "2026-12-20T05:00:00Z", "customerName": "Arif"}]}
+```
 
 ### Owner session and CSRF (ADR 0004)
 

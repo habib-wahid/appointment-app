@@ -52,4 +52,6 @@ dependencyManagement {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// Run tests in the salon's zone (UTC+6) so a UTC-vs-local mix-up shows on any machine or CI runner.
+	systemProperty 'user.timezone', 'Asia/Dhaka'
 }
