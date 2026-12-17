@@ -12,7 +12,7 @@ Routes live under `/[lang]` (`bn` default, `en`). The status column tracks the f
 ### Customer
 | Canvas file | Screen | Route | Features / rules | Status |
 |---|---|---|---|---|
-| `Main.dc.html`, `MainBn.dc.html` | Choose a service | `/` | C1 | todo |
+| `Main.dc.html`, `MainBn.dc.html` | Choose a service | `/` | C1 | done |
 | `Barber.dc.html` | Barber and time | `/book/time` | C2, C3, BR3, BR5, BR6, BR8 | todo |
 | `Details.dc.html` | Your details | `/book/details` | C4 | todo |
 | `Confirmed.dc.html` | Booking confirmed | `/book/done/[code]` | C5 | todo |

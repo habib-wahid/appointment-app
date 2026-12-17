@@ -24,6 +24,6 @@ test("no dictionary value is empty", () => {
 });
 
 test("getDictionary loads the requested locale", async () => {
-  expect((await getDictionary("bn")).home.comingSoon).toBe(bn.home.comingSoon);
-  expect((await getDictionary("en")).home.comingSoon).toBe(en.home.comingSoon);
+  expect((await getDictionary("bn")).home.tagline).toBe(bn.home.tagline);
+  expect((await getDictionary("en")).home.tagline).toBe(en.home.tagline);
 });
